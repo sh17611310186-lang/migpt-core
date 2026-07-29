@@ -89,6 +89,10 @@ export class MiGateway {
     return [...this.sessions.values()].map((session) => session.getStatus());
   }
 
+  async wait(): Promise<void> {
+    await Promise.all([...this.sessions.values()].map((session) => session.done));
+  }
+
   playText(target: MiDeviceTarget, text: string): Promise<void> {
     return this.getDevice(target).playText(text);
   }

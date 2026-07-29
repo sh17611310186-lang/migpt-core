@@ -1,6 +1,7 @@
 import type { OpenClawConfig } from 'openclaw/plugin-sdk';
 import type { MiServiceConfig } from './service.js';
-import { DEFAULT_ACCOUNT_ID } from 'openclaw/plugin-sdk';
+
+export const MIGPT_DEFAULT_ACCOUNT_ID = 'default';
 
 /**
  * 小米音箱 Channel 配置
@@ -52,6 +53,14 @@ export interface MiGPTAccountConfig extends MiServiceConfig {
   name?: string;
   /** 设备名称列表 */
   devices?: string[];
+  /** 启用流式 TTS */
+  streaming?: boolean;
+  /** TTS 文本分块长度（汉字） */
+  textChunkLimit?: number;
+  /** 默认音量（6-100） */
+  volume?: number;
+  /** 消息轮询间隔（毫秒） */
+  heartbeat?: number;
   /** 系统提示词：用于定制 AI 在音箱场景下的行为规范 */
   systemPrompt?: string;
   /** 启动时是否播报上线文案 */
@@ -97,9 +106,9 @@ export interface ExtendedOpenClawConfig extends OpenClawConfig {
 export function listMiAccountIds(cfg: ExtendedOpenClawConfig): string[] {
   const migptCfg = cfg.channels?.migpt;
   if (!migptCfg?.accounts) {
-    return [DEFAULT_ACCOUNT_ID];
+    return [MIGPT_DEFAULT_ACCOUNT_ID];
   }
-  return [DEFAULT_ACCOUNT_ID, ...Object.keys(migptCfg.accounts)];
+  return [MIGPT_DEFAULT_ACCOUNT_ID, ...Object.keys(migptCfg.accounts)];
 }
 
 /**
@@ -109,9 +118,9 @@ export function resolveMiAccount(
   cfg: ExtendedOpenClawConfig,
   accountId?: string,
 ): ResolvedMiAccount {
-  const id = accountId ?? DEFAULT_ACCOUNT_ID;
+  const id = accountId ?? MIGPT_DEFAULT_ACCOUNT_ID;
   const migptCfg = cfg.channels?.migpt;
-  const isDefault = id === DEFAULT_ACCOUNT_ID;
+  const isDefault = id === MIGPT_DEFAULT_ACCOUNT_ID;
 
   // 获取账户特定配置
   const accountConfig = isDefault
@@ -128,6 +137,10 @@ export function resolveMiAccount(
     timeout: accountConfig.timeout ?? migptCfg?.timeout,
     devices: accountConfig.devices ?? migptCfg?.devices ?? [],
     speakerControl: accountConfig.speakerControl ?? migptCfg?.speakerControl,
+    heartbeat: accountConfig.heartbeat ?? migptCfg?.heartbeat,
+    streaming: accountConfig.streaming ?? migptCfg?.streaming,
+    textChunkLimit: accountConfig.textChunkLimit ?? migptCfg?.textChunkLimit,
+    volume: accountConfig.volume ?? migptCfg?.volume,
     systemPrompt: accountConfig.systemPrompt ?? migptCfg?.systemPrompt,
     announceOnStart: accountConfig.announceOnStart ?? migptCfg?.announceOnStart,
     startupMessage: accountConfig.startupMessage ?? migptCfg?.startupMessage,
@@ -156,7 +169,7 @@ export function resolveMiAccount(
  * 获取默认账户 ID
  */
 export function resolveDefaultMiAccountId(cfg: ExtendedOpenClawConfig): string {
-  return cfg.channels?.migpt?.defaultAccount ?? DEFAULT_ACCOUNT_ID;
+  return cfg.channels?.migpt?.defaultAccount ?? MIGPT_DEFAULT_ACCOUNT_ID;
 }
 
 /**
@@ -167,7 +180,7 @@ export function applyMiAccountConfig(
   accountId: string,
   updates: Partial<MiGPTAccountConfig>,
 ): ExtendedOpenClawConfig {
-  const isDefault = accountId === DEFAULT_ACCOUNT_ID;
+  const isDefault = accountId === MIGPT_DEFAULT_ACCOUNT_ID;
   const migptCfg = cfg.channels?.migpt ?? {};
 
   if (isDefault) {
@@ -209,7 +222,7 @@ export function setMiAccountEnabled(
   accountId: string,
   enabled: boolean,
 ): ExtendedOpenClawConfig {
-  const isDefault = accountId === DEFAULT_ACCOUNT_ID;
+  const isDefault = accountId === MIGPT_DEFAULT_ACCOUNT_ID;
   const migptCfg = cfg.channels?.migpt ?? {};
 
   if (isDefault) {
@@ -250,7 +263,7 @@ export function deleteMiAccount(
   cfg: ExtendedOpenClawConfig,
   accountId: string,
 ): ExtendedOpenClawConfig {
-  const isDefault = accountId === DEFAULT_ACCOUNT_ID;
+  const isDefault = accountId === MIGPT_DEFAULT_ACCOUNT_ID;
   const migptCfg = cfg.channels?.migpt;
 
   if (isDefault) {

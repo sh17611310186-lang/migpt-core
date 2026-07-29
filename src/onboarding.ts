@@ -1,6 +1,7 @@
 import type { ChannelOnboardingAdapter } from 'openclaw/plugin-sdk';
-import { MiService } from './service.js';
 import type { MiServiceConfig } from './service.js';
+import { normalizeAccount } from './core/config.js';
+import { MiServiceClient } from './core/service-client.js';
 
 export const miGPTOnboardingAdapter: ChannelOnboardingAdapter = {
   async selectAccount({ accounts }: { accounts: string[] }) {
@@ -56,7 +57,12 @@ export const miGPTOnboardingAdapter: ChannelOnboardingAdapter = {
     };
 
     try {
-      const devices = await MiService.getDevices(config);
+      const client = new MiServiceClient();
+      const devices = await client.listDevices(normalizeAccount('onboarding', {
+        ...config,
+        enabled: true,
+        devices: ['discovery'],
+      }));
       
       if (devices.length === 0) {
         return {

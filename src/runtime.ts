@@ -1,14 +1,14 @@
-import type { PluginRuntime } from "openclaw/plugin-sdk";
+import type { PluginRuntime } from 'openclaw/plugin-sdk';
 
 let runtime: PluginRuntime | null = null;
 
-export function setMiGPTRuntime(next: PluginRuntime) {
+export function setMiGPTRuntime(next: PluginRuntime): void {
   runtime = next;
 }
 
 export function getMiGPTRuntime(): PluginRuntime {
   if (!runtime) {
-    throw new Error("MiGPT runtime not initialized");
+    throw new Error('MiGPT runtime not initialized');
   }
   return runtime;
 }
