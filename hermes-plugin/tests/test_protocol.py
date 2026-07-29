@@ -1,0 +1,120 @@
+import asyncio
+import json
+import sys
+import unittest
+from pathlib import Path
+
+PLUGIN_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PLUGIN_DIR))
+
+from protocol import WorkerClient, WorkerExitedError  # noqa: E402
+
+
+class FakeStream:
+    def __init__(self):
+        self.queue = asyncio.Queue()
+
+    async def readline(self):
+        return await self.queue.get()
+
+    async def emit(self, value):
+        await self.queue.put((json.dumps(value) + "\n").encode())
+
+    async def eof(self):
+        await self.queue.put(b"")
+
+
+class FakeStdin:
+    def __init__(self):
+        self.messages = []
+        self.closed = False
+
+    def write(self, data):
+        self.messages.append(json.loads(data.decode()))
+
+    async def drain(self):
+        return None
+
+    def close(self):
+        self.closed = True
+
+
+class FakeProcess:
+    def __init__(self):
+        self.stdin = FakeStdin()
+        self.stdout = FakeStream()
+        self.stderr = FakeStream()
+        self.returncode = None
+        self._exited = asyncio.Event()
+
+    @property
+    def last_request_id(self):
+        return self.stdin.messages[-1]["requestId"]
+
+    async def emit(self, value):
+        await self.stdout.emit(value)
+
+    async def exit(self, code):
+        self.returncode = code
+        self._exited.set()
+        await self.stdout.eof()
+        await self.stderr.eof()
+
+    async def wait(self):
+        await self._exited.wait()
+        return self.returncode
+
+    def terminate(self):
+        self.returncode = 0
+        self._exited.set()
+
+    def kill(self):
+        self.terminate()
+
+
+class ProtocolClientTest(unittest.IsolatedAsyncioTestCase):
+    async def test_correlates_response_and_preserves_events(self):
+        process = FakeProcess()
+        events = []
+        client = WorkerClient(
+            process_factory=lambda: process,
+            worker_path="worker.js",
+            event_handler=events.append,
+        )
+        await client.start()
+        pending = asyncio.create_task(client.request("get_status", {}))
+        await asyncio.sleep(0)
+        await process.emit({
+            "version": 1,
+            "type": "inbound_message",
+            "eventId": "event-1",
+            "message": {"id": "message-1"},
+        })
+        await process.emit({
+            "version": 1,
+            "type": "response",
+            "requestId": process.last_request_id,
+            "result": [],
+        })
+        self.assertEqual(await pending, [])
+        self.assertEqual(events[0]["eventId"], "event-1")
+        await process.exit(0)
+        await client.close()
+
+    async def test_fails_pending_requests_on_exit(self):
+        process = FakeProcess()
+        client = WorkerClient(
+            process_factory=lambda: process,
+            worker_path="worker.js",
+        )
+        await client.start()
+        pending = asyncio.create_task(client.request("get_status", {}))
+        await asyncio.sleep(0)
+        await process.exit(1)
+        with self.assertRaises(WorkerExitedError):
+            await pending
+        await client.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

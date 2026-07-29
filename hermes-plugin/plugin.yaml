@@ -1,0 +1,8 @@
+name: migpt
+label: 小米音箱
+kind: platform
+version: 1.0.0
+description: 通过共享 MiGPT Worker 将小米小爱音箱接入 Hermes Gateway
+provides_tools:
+  - migpt_set_volume
+  - migpt_get_volume
