@@ -1,6 +1,12 @@
 import type { MiAccountConfig, MiDeviceStatus, MiInboundMessage } from '../core/types.js';
 
 export const HERMES_PROTOCOL_VERSION = 1 as const;
+const MAX_IDENTIFIER_LENGTH = 512;
+const MAX_TEXT_LENGTH = 100_000;
+const MAX_URL_LENGTH = 4096;
+const MAX_PROMPT_LENGTH = 20_000;
+const MAX_CREDENTIAL_LENGTH = 8192;
+const MAX_DEVICES = 100;
 
 interface BaseRequest {
   version: 1;
@@ -68,7 +74,7 @@ export function validateHermesRequest(input: unknown): RequestValidation {
   if (!isRecord(input)) {
     return invalid('unknown', 'INVALID_REQUEST', 'Request must be a JSON object');
   }
-  const requestId = nonEmptyString(input.requestId) ?? 'unknown';
+  const requestId = boundedString(input.requestId, MAX_IDENTIFIER_LENGTH) ?? 'unknown';
   if (input.version !== HERMES_PROTOCOL_VERSION) {
     return invalid(
       requestId,
@@ -76,10 +82,10 @@ export function validateHermesRequest(input: unknown): RequestValidation {
       `Protocol version ${HERMES_PROTOCOL_VERSION} is required`,
     );
   }
-  if (!nonEmptyString(input.requestId)) {
+  if (!boundedString(input.requestId, MAX_IDENTIFIER_LENGTH)) {
     return invalid('unknown', 'INVALID_REQUEST', 'requestId is required');
   }
-  if (!nonEmptyString(input.type)) {
+  if (!boundedString(input.type, 64)) {
     return invalid(requestId, 'INVALID_REQUEST', 'type is required');
   }
 
@@ -94,8 +100,8 @@ export function validateHermesRequest(input: unknown): RequestValidation {
       return valid(input as unknown as HermesRequest);
     case 'get_status':
       if (
-        (input.accountId !== undefined && !nonEmptyString(input.accountId))
-        || (input.deviceId !== undefined && !nonEmptyString(input.deviceId))
+        (input.accountId !== undefined && !boundedString(input.accountId, MAX_IDENTIFIER_LENGTH))
+        || (input.deviceId !== undefined && !boundedString(input.deviceId, MAX_IDENTIFIER_LENGTH))
       ) {
         return invalid(requestId, 'INVALID_ARGUMENT', 'status target is invalid');
       }
@@ -103,16 +109,16 @@ export function validateHermesRequest(input: unknown): RequestValidation {
     case 'play_text': {
       const targetError = validateTarget(input, requestId);
       if (targetError) return targetError;
-      if (!nonEmptyString(input.text)) {
-        return invalid(requestId, 'INVALID_ARGUMENT', 'text is required');
+      if (!boundedString(input.text, MAX_TEXT_LENGTH)) {
+        return invalid(requestId, 'INVALID_ARGUMENT', 'text is invalid or too long');
       }
       return valid(input as unknown as HermesRequest);
     }
     case 'play_audio': {
       const targetError = validateTarget(input, requestId);
       if (targetError) return targetError;
-      if (!nonEmptyString(input.url)) {
-        return invalid(requestId, 'INVALID_ARGUMENT', 'url is required');
+      if (!boundedString(input.url, MAX_URL_LENGTH)) {
+        return invalid(requestId, 'INVALID_ARGUMENT', 'url is invalid or too long');
       }
       return valid(input as unknown as HermesRequest);
     }
@@ -149,7 +155,10 @@ function validateTarget(
   input: Record<string, unknown>,
   requestId: string,
 ): Extract<RequestValidation, { ok: false }> | undefined {
-  if (!nonEmptyString(input.accountId) || !nonEmptyString(input.deviceId)) {
+  if (
+    !boundedString(input.accountId, MAX_IDENTIFIER_LENGTH)
+    || !boundedString(input.deviceId, MAX_IDENTIFIER_LENGTH)
+  ) {
     return invalid(requestId, 'INVALID_ARGUMENT', 'accountId and deviceId are required');
   }
   return undefined;
@@ -171,11 +180,16 @@ function invalid(
 function isAccountConfig(value: unknown): value is MiAccountConfig {
   if (!isRecord(value)) return false;
   return Boolean(
-    nonEmptyString(value.accountId)
+    boundedString(value.accountId, MAX_IDENTIFIER_LENGTH)
     && typeof value.enabled === 'boolean'
     && Array.isArray(value.devices)
     && value.devices.length > 0
-    && value.devices.every((device) => nonEmptyString(device))
+    && value.devices.length <= MAX_DEVICES
+    && value.devices.every((device) => boundedString(device, MAX_IDENTIFIER_LENGTH))
+    && optionalString(value.name, MAX_IDENTIFIER_LENGTH)
+    && optionalString(value.userId, MAX_CREDENTIAL_LENGTH)
+    && optionalString(value.password, MAX_CREDENTIAL_LENGTH)
+    && optionalString(value.passToken, MAX_CREDENTIAL_LENGTH)
     && ['mina', 'miot'].includes(String(value.speakerControl))
     && finiteNumber(value.heartbeat)
     && finiteNumber(value.timeout)
@@ -183,9 +197,10 @@ function isAccountConfig(value: unknown): value is MiAccountConfig {
     && Number.isInteger(value.textChunkLimit)
     && typeof value.debug === 'boolean'
     && typeof value.announceOnStart === 'boolean'
-    && typeof value.startupMessage === 'string'
+    && boundedString(value.startupMessage, MAX_TEXT_LENGTH)
     && typeof value.acknowledgeOnReceive === 'boolean'
-    && typeof value.receiveMessage === 'string'
+    && boundedString(value.receiveMessage, MAX_TEXT_LENGTH)
+    && optionalString(value.systemPrompt, MAX_PROMPT_LENGTH)
     && (value.volume === undefined || finiteNumber(value.volume)),
   );
 }
@@ -196,6 +211,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function nonEmptyString(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim() ? value : undefined;
+}
+
+function boundedString(value: unknown, maxLength: number): string | undefined {
+  const result = nonEmptyString(value);
+  return result && result.length <= maxLength ? result : undefined;
+}
+
+function optionalString(value: unknown, maxLength: number): boolean {
+  return value === undefined || Boolean(boundedString(value, maxLength));
 }
 
 function finiteNumber(value: unknown): value is number {

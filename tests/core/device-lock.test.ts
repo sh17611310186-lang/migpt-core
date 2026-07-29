@@ -42,4 +42,25 @@ describe('DeviceLock', () => {
     expect(JSON.parse(await readFile(lock.path, 'utf8')).pid).toBe(200);
     await lock.release();
   });
+
+  it('uses the Xiaomi account identity across different host aliases', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'migpt-lock-'));
+    const first = new DeviceLock({
+      accountId: 'openclaw-home', accountKey: 'xiaomi-user',
+      deviceId: 'kitchen', host: 'openclaw', dataDir,
+      pid: 100, isProcessAlive: () => true,
+    });
+    const second = new DeviceLock({
+      accountId: 'hermes-home', accountKey: 'xiaomi-user',
+      deviceId: 'kitchen', host: 'hermes', dataDir,
+      pid: 200, isProcessAlive: () => true,
+    });
+
+    expect(first.path).toBe(second.path);
+    await first.acquire();
+    await expect(second.acquire()).rejects.toMatchObject<DeviceLockError>({
+      code: 'DEVICE_IN_USE',
+    });
+    await first.release();
+  });
 });

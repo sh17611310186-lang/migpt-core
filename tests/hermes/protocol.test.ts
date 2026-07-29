@@ -33,4 +33,34 @@ describe('Hermes Worker protocol', () => {
     });
     expect(JSON.stringify(result)).not.toContain('password-sentinel');
   });
+
+  it('rejects oversized content and invalid credential types', () => {
+    expect(validateHermesRequest({
+      version: 1,
+      type: 'play_text',
+      requestId: 'r3',
+      accountId: 'main',
+      deviceId: 'kitchen',
+      text: 'x'.repeat(100_001),
+    })).toMatchObject({
+      ok: false,
+      error: { code: 'INVALID_ARGUMENT' },
+    });
+
+    expect(validateHermesRequest({
+      version: 1,
+      type: 'initialize',
+      requestId: 'r4',
+      accounts: [{
+        accountId: 'main', enabled: true, userId: 123, password: 'secret',
+        devices: ['kitchen'], speakerControl: 'mina', heartbeat: 1000,
+        timeout: 5000, streaming: true, textChunkLimit: 200, debug: false,
+        announceOnStart: false, startupMessage: 'ready',
+        acknowledgeOnReceive: false, receiveMessage: 'received',
+      }],
+    })).toMatchObject({
+      ok: false,
+      error: { code: 'INVALID_ARGUMENT' },
+    });
+  });
 });

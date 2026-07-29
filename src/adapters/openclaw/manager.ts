@@ -93,7 +93,7 @@ export class OpenClawManager {
       throw new MiGatewayError('UNKNOWN_DEVICE', 'No matching active MiGPT device');
     }
     if (candidates.length > 1) {
-      throw new MiGatewayError('AMBIGUOUS_DEVICE', 'Specify accountId and device');
+      throw new MiGatewayError('TARGET_REQUIRED', 'Specify accountId and device');
     }
     const candidate = candidates[0];
     return candidate.gateway.getDevice({

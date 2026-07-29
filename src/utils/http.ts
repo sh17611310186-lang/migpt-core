@@ -1,8 +1,5 @@
-import { sleep } from './parse.js';
-import { jsonEncode } from './parse.js';
 import axios from 'axios';
 import type { MiAccount } from '../mi/typing.js';
-import { Debugger } from './debug.js';
 
 const _baseConfig: any = {
   proxy: false,
@@ -39,30 +36,19 @@ _http.interceptors.response.use(
     return res.data;
   },
   async (err) => {
-    // 401 登录凭证过期后，自动刷新 token
-    const newResult = await tokenRefresher.refreshTokenAndRetry(err);
-    if (newResult) {
-      return newResult;
-    }
-    const error = err.response?.data?.error || err.response?.data;
     const request = {
-      method: err.config.method,
-      url: err.config.url,
-      headers: jsonEncode(err.config.headers),
-      data: jsonEncode({ body: err.config.data }),
+      method: String(err.config?.method ?? 'unknown').toUpperCase(),
+      endpoint: safeEndpoint(err.config?.url),
     };
     const response = !err.response
       ? undefined
       : {
-          url: err.config.url,
           status: err.response.status,
-          headers: jsonEncode(err.response.headers),
-          data: jsonEncode({ body: err.response.data }),
         };
     return {
       isError: true,
-      code: error?.code || err.response?.status || err.code || '未知',
-      message: error?.message || err.response?.statusText || err.message || '未知',
+      code: safeErrorCode(err.response?.status ?? err.code),
+      message: 'Xiaomi request failed',
       error: { request, response },
     };
   },
@@ -122,72 +108,16 @@ function isNotEmpty(value: any): boolean {
   return value !== null && value !== undefined && value !== '';
 }
 
-class TokenRefresher {
-  isRefreshing = false;
-
-  /**
-   * 自动刷新过期的凭证，并重新发送请求
-   */
-  async refreshTokenAndRetry(err: any, maxRetry = 3) {
-    const isMiNA = err?.config?.url?.includes('mina.mi.com');
-    const isMIoT = err?.config?.url?.includes('io.mi.com');
-    if ((!isMiNA && !isMIoT) || err.response?.status !== 401) {
-      return;
-    }
-    if (this.isRefreshing) {
-      return;
-    }
-    let result: any;
-    this.isRefreshing = true;
-    let newServiceAccount = undefined;
-    for (let i = 0; i < maxRetry; i++) {
-      if (Debugger.debug) {
-        console.log(`❌ 登录凭证已过期，正在尝试刷新 Token ${i + 1}`);
-      }
-      newServiceAccount = await this.refreshToken(err);
-      if (newServiceAccount) {
-        // 刷新成功，重新请求
-        result = await this.retry(err, newServiceAccount);
-        break;
-      }
-      // 隔 3 秒后重试
-      await sleep(3000);
-    }
-    this.isRefreshing = false;
-    if (!newServiceAccount) {
-      console.error('❌ 刷新登录凭证失败，请检查账号密码是否仍然有效。');
-    }
-    return result;
-  }
-
-  /**
-   * 刷新登录凭证并同步到本地
-   */
-  async refreshToken(_err: any) {
-    // 注意：这里需要循环依赖，暂时简化处理
-    // 实际应该从配置中读取并刷新
-    return undefined;
-  }
-
-  /**
-   * 重新请求
-   */
-  async retry(_err: any, account: any) {
-    // 更新 cookies
-    const cookies = _err.config.cookies ?? {};
-    for (const key of ['serviceToken']) {
-      if (cookies[key] && account[key]) {
-        cookies[key] = account[key];
-      }
-    }
-    for (const key of ['deviceSNProfile']) {
-      if (cookies[key] && account.device?.[key]) {
-        cookies[key] = account.device[key];
-      }
-    }
-    // 重新请求
-    return _http(HTTPClient.buildConfig(_err.config)!);
+function safeEndpoint(value: unknown): string {
+  try {
+    const url = new URL(String(value));
+    return `${url.origin}${url.pathname}`;
+  } catch {
+    return 'unknown';
   }
 }
 
-const tokenRefresher = new TokenRefresher();
+function safeErrorCode(value: unknown): string {
+  const code = String(value ?? 'UNKNOWN');
+  return /^[A-Za-z0-9_-]{1,64}$/.test(code) ? code : 'UNKNOWN';
+}

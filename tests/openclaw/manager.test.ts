@@ -41,6 +41,6 @@ describe('OpenClawManager', () => {
 
     expect(played).toEqual(['office:测试']);
     await expect(manager.playText({ deviceId: 'speaker' }, '错误')).rejects
-      .toMatchObject({ code: 'AMBIGUOUS_DEVICE' });
+      .toMatchObject({ code: 'TARGET_REQUIRED' });
   });
 });

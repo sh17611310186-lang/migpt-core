@@ -91,10 +91,10 @@ export const miGPTOnboardingAdapter: ChannelOnboardingAdapter = {
           did: matchedDevice.did,
         },
       };
-    } catch (err: any) {
+    } catch {
       return {
         valid: false,
-        error: err.message || '验证失败',
+        error: '验证失败，请检查账号、凭证和设备名称',
       };
     }
   },

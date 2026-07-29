@@ -1,4 +1,5 @@
 import { MiService } from './service.js';
+import { publicFailureCode } from './core/config.js';
 
 export interface IPlayOptions {
   text?: string;
@@ -41,8 +42,8 @@ class _MiSpeaker {
       } else {
         return { success: false, error: 'Playback failed' };
       }
-    } catch (err: any) {
-      return { success: false, error: err.message };
+    } catch (error) {
+      return { success: false, error: publicFailureCode(error) };
     }
   }
 
@@ -66,8 +67,8 @@ class _MiSpeaker {
       } else {
         return { success: false, error: 'MiNA service required for volume control' };
       }
-    } catch (err: any) {
-      return { success: false, error: err.message };
+    } catch (error) {
+      return { success: false, error: publicFailureCode(error) };
     }
   }
 
@@ -102,8 +103,8 @@ class _MiSpeaker {
       } else {
         return { success: false, error: 'MiNA service required for pause' };
       }
-    } catch (err: any) {
-      return { success: false, error: err.message };
+    } catch (error) {
+      return { success: false, error: publicFailureCode(error) };
     }
   }
 
@@ -123,8 +124,8 @@ class _MiSpeaker {
       } else {
         return { success: false, error: 'MiNA service required for stop' };
       }
-    } catch (err: any) {
-      return { success: false, error: err.message };
+    } catch (error) {
+      return { success: false, error: publicFailureCode(error) };
     }
   }
 
@@ -144,8 +145,8 @@ class _MiSpeaker {
       } else {
         return { success: false, error: 'MiNA service required for playOrPause' };
       }
-    } catch (err: any) {
-      return { success: false, error: err.message };
+    } catch (error) {
+      return { success: false, error: publicFailureCode(error) };
     }
   }
 

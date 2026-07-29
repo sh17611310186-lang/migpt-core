@@ -55,13 +55,21 @@ describe('normalizeAccount', () => {
     const input = {
       userId: '123',
       password: 'password-sentinel',
-      nested: { passToken: 'pass-sentinel', serviceToken: 'service-sentinel' },
+      nested: {
+        passToken: 'pass-sentinel',
+        serviceToken: 'service-sentinel',
+        Authorization: 'Bearer auth-sentinel',
+      },
     };
 
     expect(redactSecrets(input)).toEqual({
-      userId: '123',
+      userId: '[REDACTED]',
       password: '[REDACTED]',
-      nested: { passToken: '[REDACTED]', serviceToken: '[REDACTED]' },
+      nested: {
+        passToken: '[REDACTED]',
+        serviceToken: '[REDACTED]',
+        Authorization: '[REDACTED]',
+      },
     });
     expect(input.password).toBe('password-sentinel');
   });

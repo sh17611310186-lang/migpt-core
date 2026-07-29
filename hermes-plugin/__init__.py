@@ -90,7 +90,7 @@ async def _set_volume_tool(args: dict[str, Any], **_kwargs) -> str:
         )
         return _json({"success": True, "volume": volume, "device": target["deviceName"]})
     except Exception as error:
-        return _json({"success": False, "error": str(error)})
+        return _json({"success": False, "error": _public_error(error)})
 
 
 async def _get_volume_tool(args: dict[str, Any], **_kwargs) -> str:
@@ -106,7 +106,7 @@ async def _get_volume_tool(args: dict[str, Any], **_kwargs) -> str:
             "device": target["deviceName"],
         })
     except Exception as error:
-        return _json({"success": False, "error": str(error)})
+        return _json({"success": False, "error": _public_error(error)})
 
 
 async def _status_command(_raw_args: str = "") -> str:
@@ -118,7 +118,7 @@ async def _status_command(_raw_args: str = "") -> str:
         try:
             devices.extend(await adapter.get_status())
         except Exception as error:
-            devices.append({"state": "error", "error": str(error)})
+            devices.append({"state": "error", "error": _public_error(error)})
     return _json({"success": True, "devices": devices})
 
 
@@ -145,3 +145,15 @@ def _resolve_target(
 
 def _json(value: dict[str, Any]) -> str:
     return json.dumps(value, ensure_ascii=False)
+
+
+def _public_error(error: Exception) -> str:
+    message = str(error)
+    if isinstance(error, ValueError) and message.startswith((
+        "INVALID_VOLUME", "NO_ACTIVE_GATEWAY", "TARGET_REQUIRED", "UNKNOWN_DEVICE"
+    )):
+        return message
+    code = getattr(error, "code", None)
+    if isinstance(code, str) and code.isupper() and len(code) <= 64:
+        return code
+    return "MIGPT_REQUEST_FAILED"

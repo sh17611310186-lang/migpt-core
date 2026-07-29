@@ -95,8 +95,8 @@ export class MIoT {
           res.headers['miot-content-encoding'] === 'GZIP',
         );
         return res?.result;
-      } catch (e) {
-        console.error('❌ 解密失败:', e);
+      } catch {
+        console.error('❌ MIoT 响应解密失败');
         return undefined;
       }
     }

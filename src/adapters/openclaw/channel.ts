@@ -11,7 +11,7 @@ import {
   type ExtendedOpenClawConfig,
   type ResolvedMiAccount,
 } from '../../config.js';
-import { validateAccount } from '../../core/config.js';
+import { redactSecrets, validateAccount } from '../../core/config.js';
 import type { MiInboundMessage, MiLogger } from '../../core/types.js';
 import { miGPTOnboardingAdapter } from '../../onboarding.js';
 import { getMiGPTRuntime } from '../../runtime.js';
@@ -267,7 +267,9 @@ function toLogger(log?: {
   const write = (level: 'debug' | 'info' | 'warn' | 'error') => (
     message: string,
     details?: Record<string, unknown>,
-  ) => log[level]?.(`${message}${details ? ` ${JSON.stringify(details)}` : ''}`);
+  ) => log[level]?.(
+    `${message}${details ? ` ${JSON.stringify(redactSecrets(details))}` : ''}`,
+  );
   return {
     debug: write('debug'),
     info: write('info'),

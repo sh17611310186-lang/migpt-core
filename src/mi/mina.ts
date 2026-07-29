@@ -1,6 +1,6 @@
 import { encodeQuery } from '../utils/codec.js';
 import { Debugger } from '../utils/debug.js';
-import { jsonEncode,jsonDecode } from '../utils/parse.js';
+import { jsonDecode, jsonEncode } from '../utils/parse.js';
 import { uuid } from '../utils/hash.js';
 import { Http } from '../utils/http.js';
 import { updateMiAccount } from './common.js';
@@ -70,7 +70,7 @@ export class MiNA {
     }
     if (res.code !== 0) {
       if (Debugger.debug) {
-        console.error('❌ _callMiNA failed', res);
+        console.error('❌ _callMiNA failed');
       }
       return undefined;
     }
@@ -232,9 +232,11 @@ export class MiNA {
     );
     if (res.code !== 0) {
       if (Debugger.debug) {
-        console.error('❌ getConversations failed', res);
+        console.error('❌ getConversations failed');
       }
-      return undefined;
+      throw Object.assign(new Error('Xiaomi conversation request failed'), {
+        code: 'XIAOMI_REQUEST_FAILED',
+      });
     }
     return jsonDecode(res.data);
   }

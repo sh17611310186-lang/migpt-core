@@ -3,6 +3,7 @@ import { MIoT } from './mi/miot.js';
 import { getMiService } from './mi/common.js';
 import { assert, sleep } from './utils/parse.js';
 import { Debugger } from './utils/debug.js';
+import { publicFailureCode } from './core/config.js';
 export { MiServiceClient } from './core/service-client.js';
 
 export interface MiServiceConfig {
@@ -40,8 +41,8 @@ class _MiService {
       // 不同设备可能不同，需要根据设备 spec 调整
       const result = await this.MiOT.doAction(5, 1, [text]);
       return result;
-    } catch (e: any) {
-      console.error('❌ MIoT TTS 失败:', e?.message || e);
+    } catch (error) {
+      console.error('❌ MIoT TTS 失败:', publicFailureCode(error));
       return false;
     }
   }
@@ -57,8 +58,8 @@ class _MiService {
     try {
       const result = await this.MiNA.play({ text });
       return result;
-    } catch (e: any) {
-      console.error('❌ MiNA TTS 失败:', e?.message || e);
+    } catch (error) {
+      console.error('❌ MiNA TTS 失败:', publicFailureCode(error));
       return false;
     }
   }
@@ -111,8 +112,8 @@ class _MiService {
 
       assert(!!did, '❌ Speaker 缺少 did 参数');
       assert(
-        !!config.passToken || (!!config.userId && !!config.password),
-        '❌ Speaker 缺少 passToken 或 userId 和 password',
+        !!config.userId && !!(config.passToken || config.password),
+        '❌ Speaker 缺少 userId，以及 passToken 或 password',
       );
 
       Debugger.debug = config.debug ?? false;
@@ -168,14 +169,14 @@ class _MiService {
           console.log('🔊 正在发送启动播报:', startupMessage);
           await this.play(startupMessage);
           console.log('✅ 启动播报发送成功');
-        } catch (e: any) {
-          console.warn('⚠️ 启动播报发送失败:', e?.message || e);
+        } catch (error) {
+          console.warn('⚠️ 启动播报发送失败:', publicFailureCode(error));
         }
       }
 
       return true;
-    } catch (err: any) {
-      console.error('❌ 初始化失败:', err.message);
+    } catch (error) {
+      console.error('❌ 初始化失败:', publicFailureCode(error));
       return false;
     } finally {
       this._initializing = false;
@@ -199,8 +200,8 @@ class _MiService {
         name: d.alias || d.name,
         model: d.model,
       }));
-    } catch (err) {
-      console.error('❌ 获取设备列表失败:', err);
+    } catch (error) {
+      console.error('❌ 获取设备列表失败:', publicFailureCode(error));
       return [];
     }
   }

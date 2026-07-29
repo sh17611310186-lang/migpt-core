@@ -20,6 +20,7 @@ export interface MiGatewayOptions {
 
 export type MiGatewayErrorCode =
   | 'AMBIGUOUS_DEVICE'
+  | 'TARGET_REQUIRED'
   | 'DEVICE_EXISTS'
   | 'UNKNOWN_DEVICE';
 
@@ -80,7 +81,7 @@ export class MiGateway {
       throw new MiGatewayError('UNKNOWN_DEVICE', 'No matching MiGPT device');
     }
     if (matches.length > 1) {
-      throw new MiGatewayError('AMBIGUOUS_DEVICE', 'More than one MiGPT device matches');
+      throw new MiGatewayError('TARGET_REQUIRED', 'More than one MiGPT device matches');
     }
     return matches[0];
   }

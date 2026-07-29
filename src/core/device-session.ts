@@ -1,4 +1,5 @@
 import { DeviceLock } from './device-lock.js';
+import { publicFailureCode } from './config.js';
 import { MiMessagePoller } from './message-poller.js';
 import { abortableDelay, retryDelay } from './retry.js';
 import { MiServiceClient } from './service-client.js';
@@ -65,6 +66,7 @@ export class MiDeviceSession {
     );
     this.lock = options.lock ?? new DeviceLock({
       accountId: options.account.accountId,
+      accountKey: options.account.userId,
       deviceId: options.deviceId,
       host: options.hostName ?? 'unknown',
       dataDir: options.dataDir,
@@ -81,6 +83,7 @@ export class MiDeviceSession {
 
   async start(signal?: AbortSignal): Promise<void> {
     if (this.controller) throw sessionError('ALREADY_STARTED', 'Device session is already started');
+    signal?.throwIfAborted();
     this.controller = new AbortController();
     const abort = () => this.controller?.abort();
     signal?.addEventListener('abort', abort, { once: true });
@@ -88,6 +91,7 @@ export class MiDeviceSession {
     this.setState('starting');
 
     try {
+      this.controller.signal.throwIfAborted();
       await this.lock.acquire();
       await this.service.init(this.account, this.deviceId);
       if (this.account.volume !== undefined) {
@@ -190,13 +194,13 @@ export class MiDeviceSession {
       } catch (error) {
         if (isAbortError(error)) throw error;
         failures += 1;
-        const message = error instanceof Error ? error.message : String(error);
-        this.status.lastError = message;
+        const code = publicFailureCode(error);
+        this.status.lastError = code;
         this.logger.warn('MiGPT device polling will retry', {
           accountId: this.account.accountId,
           deviceName: this.deviceName,
           attempt: failures,
-          error: message,
+          error: code,
         });
       }
     }
@@ -213,13 +217,13 @@ export class MiDeviceSession {
   }
 
   private fail(error: unknown): void {
-    const message = error instanceof Error ? error.message : String(error);
+    const code = publicFailureCode(error);
     this.status.state = 'error';
-    this.status.lastError = message;
+    this.status.lastError = code;
     this.logger.error('MiGPT device session failed', {
       accountId: this.account.accountId,
       deviceName: this.deviceName,
-      error: message,
+      error: code,
     });
   }
 }

@@ -108,6 +108,13 @@ class FakeClient:
         self.closed = True
 
 
+class FailingClient(FakeClient):
+    async def request(self, command, payload):
+        if command == "play_text":
+            raise RuntimeError("password-sentinel")
+        return await super().request(command, payload)
+
+
 def config(devices=None):
     return SimpleNamespace(extra={
         "userId": "user",
@@ -153,6 +160,17 @@ class AdapterTest(unittest.IsolatedAsyncioTestCase):
             "play_text",
             {"accountId": "main", "deviceId": "kitchen", "text": "你好"},
         ))
+        await adapter.disconnect()
+
+    async def test_send_does_not_expose_internal_worker_errors(self):
+        client = FailingClient()
+        adapter = MiGPTAdapter(config(), client_factory=lambda **_kwargs: client)
+        await adapter.connect()
+
+        result = await adapter.send("main:kitchen", "你好")
+
+        self.assertFalse(result.success)
+        self.assertNotIn("password-sentinel", result.error)
         await adapter.disconnect()
 
     async def test_requires_a_target_when_multiple_devices_are_active(self):

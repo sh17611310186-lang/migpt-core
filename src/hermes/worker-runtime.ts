@@ -153,21 +153,27 @@ function response(
   };
 }
 
-const PUBLIC_CODES = new Set([
-  'AMBIGUOUS_DEVICE',
-  'DEVICE_IN_USE',
-  'UNKNOWN_DEVICE',
+const PUBLIC_ERRORS = new Map([
+  ['AMBIGUOUS_DEVICE', 'More than one MiGPT device matches'],
+  ['TARGET_REQUIRED', 'Specify the MiGPT account and device'],
+  ['DEVICE_IN_USE', 'The MiGPT device is already in use by another host'],
+  ['UNKNOWN_DEVICE', 'No matching MiGPT device'],
 ]);
 
 function publicError(error: unknown): ProtocolError {
   const code = error instanceof Error && 'code' in error
     ? String(error.code)
     : '';
-  if (PUBLIC_CODES.has(code)) {
-    return { code, message: error instanceof Error ? error.message : code, retryable: false };
+  const publicMessage = PUBLIC_ERRORS.get(code);
+  if (publicMessage) {
+    return { code, message: publicMessage, retryable: false };
   }
   if (error instanceof RangeError) {
-    return { code: 'INVALID_ARGUMENT', message: error.message, retryable: false };
+    return {
+      code: 'INVALID_ARGUMENT',
+      message: 'The request argument is invalid',
+      retryable: false,
+    };
   }
   return {
     code: 'REQUEST_FAILED',

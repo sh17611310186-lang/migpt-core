@@ -138,12 +138,7 @@ export function encodeMIoT(uri: string, data: any, ssecurity: string): MIoTReque
   if (Debugger.debug) {
     console.log('encodeMIoT 签名详情:', {
       uri,
-      ssecurity: ssecurity.slice(0, 20) + '...',
-      nonce,
-      snonce,
-      json,
-      signature,
-      signMsg: `${uri}&${snonce}&${nonce}&data=${json}`,
+      hasPayload: data !== undefined,
     });
   }
 

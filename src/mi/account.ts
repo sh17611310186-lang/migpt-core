@@ -48,7 +48,7 @@ export async function getAccount(_account: MiAccount): Promise<MiAccount | undef
   if (account.password) {
     console.log('🔑 使用密码登录（passToken 作为 Cookie 辅助）...');
   } else if (account.passToken) {
-    console.log('⚠️ 仅有 passToken 无法直接登录，passToken 需要配合密码使用');
+    console.log('🔑 尝试使用现有 PassToken 登录态...');
   }
   
   let res = await Http.get(
@@ -61,7 +61,7 @@ export async function getAccount(_account: MiAccount): Promise<MiAccount | undef
     return undefined;
   }
   let pass = parseAuthPass(res);
-  console.log('📝 登录状态:', { code: pass.code, description: pass.description });
+  console.log('📝 登录状态:', { code: pass.code });
   
   if (pass.code !== 0) {
     // 登录态失效，重新登录

@@ -19,9 +19,9 @@ from gateway.platforms.base import (
 )
 
 try:
-    from .protocol import WorkerClient
+    from .protocol import WorkerClient, WorkerProtocolError
 except ImportError:
-    from protocol import WorkerClient
+    from protocol import WorkerClient, WorkerProtocolError
 
 logger = logging.getLogger(__name__)
 _ACTIVE_ADAPTERS: weakref.WeakSet = weakref.WeakSet()
@@ -58,10 +58,10 @@ class MiGPTAdapter(BasePlatformAdapter):
             _ACTIVE_ADAPTERS.add(self)
             return True
         except Exception as error:
-            logger.error("MiGPT: Worker connection failed: %s", error)
+            logger.error("MiGPT: Worker connection failed: %s", _public_error(error))
             set_fatal = getattr(self, "_set_fatal_error", None)
             if set_fatal:
-                set_fatal("worker_connect_failed", str(error), retryable=True)
+                set_fatal("worker_connect_failed", _public_error(error), retryable=True)
             await self._client.close()
             return False
 
@@ -87,7 +87,7 @@ class MiGPTAdapter(BasePlatformAdapter):
             })
             return SendResult(success=True, message_id=f"migpt:{uuid.uuid4()}")
         except Exception as error:
-            return SendResult(success=False, error=str(error))
+            return SendResult(success=False, error=_public_error(error))
 
     def resolve_target(
         self,
@@ -261,3 +261,11 @@ def build_channel_prompt(device_name: str, custom: Optional[str] = None) -> str:
     if custom and custom.strip():
         parts.append(custom.strip())
     return "\n".join(parts)
+
+
+def _public_error(error: Exception) -> str:
+    if isinstance(error, WorkerProtocolError):
+        return f"{error.code}: {error}"
+    if isinstance(error, ValueError):
+        return str(error)
+    return "MIGPT_REQUEST_FAILED"

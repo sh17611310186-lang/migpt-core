@@ -93,14 +93,12 @@ export async function getMiService(
     };
   }
   
-  // 检查是否有足够的凭证
-  // passToken 是可选的辅助凭证，password 是必需的登录凭证
-  const hasPassword = !!account.userId && !!account.password;
-  
-  if (!hasPassword) {
-    console.error('❌ 缺少必需的登录凭证：需要 userId 和 password');
-    console.log('💡 passToken 是可选的辅助凭证，不能完全替代密码');
-    console.log('💡 配置示例：{ userId: "123", password: "xxx", passToken: "yyy" }');
+  const hasCredentials = !!account.userId && !!(
+    account.password || account.passToken
+  );
+
+  if (!hasCredentials) {
+    console.error('❌ 缺少登录凭证：需要 userId，以及 password 或 passToken');
     return;
   }
 

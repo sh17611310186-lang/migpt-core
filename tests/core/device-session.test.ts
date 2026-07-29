@@ -13,6 +13,27 @@ function account(): MiAccountConfig {
 }
 
 describe('MiDeviceSession', () => {
+  it('does not acquire or initialize when already aborted', async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const lock = { acquire: vi.fn(), release: vi.fn() };
+    const service = { init: vi.fn() };
+    const session = new MiDeviceSession({
+      account: account(),
+      deviceId: 'kitchen',
+      host: { deliverInbound: vi.fn() },
+      lock: lock as never,
+      service: service as never,
+      poller: { poll: vi.fn() } as never,
+    });
+
+    await expect(session.start(controller.signal)).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+    expect(lock.acquire).not.toHaveBeenCalled();
+    expect(service.init).not.toHaveBeenCalled();
+  });
+
   it('serializes playback per device', async () => {
     const order: string[] = [];
     const service = {

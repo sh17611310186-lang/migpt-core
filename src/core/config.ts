@@ -2,10 +2,16 @@ import type { MiAccountConfig, MiAccountInput } from './types.js';
 
 const SECRET_KEYS = new Set([
   'password',
-  'passToken',
-  'serviceToken',
+  'passtoken',
+  'servicetoken',
   'ssecurity',
   'nonce',
+  'userid',
+  'authorization',
+  'cookie',
+  'apikey',
+  'api_key',
+  'token',
 ]);
 
 const DEFAULT_STARTUP_MESSAGE = 'MiGPT 已上线，随时为您服务';
@@ -109,6 +115,18 @@ export function redactSecrets<T>(value: T): T {
   return redactValue(value) as T;
 }
 
+export function publicFailureCode(error: unknown): string {
+  if (error instanceof Error && 'code' in error) {
+    const code = String(error.code);
+    if (/^[A-Z][A-Z0-9_]{1,63}$/.test(code)) return code;
+  }
+  if (error instanceof RangeError) return 'INVALID_ARGUMENT';
+  if (error instanceof DOMException && error.name === 'AbortError') {
+    return 'ABORTED';
+  }
+  return 'REQUEST_FAILED';
+}
+
 function redactValue(value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map(redactValue);
@@ -120,7 +138,7 @@ function redactValue(value: unknown): unknown {
   return Object.fromEntries(
     Object.entries(value).map(([key, nested]) => [
       key,
-      SECRET_KEYS.has(key) ? '[REDACTED]' : redactValue(nested),
+      SECRET_KEYS.has(key.toLowerCase()) ? '[REDACTED]' : redactValue(nested),
     ]),
   );
 }

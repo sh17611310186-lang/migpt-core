@@ -1,6 +1,9 @@
 dist/
 node_modules/
 .worktrees/
+.env
+.env.*
+!.env.example
 .migpt/
 .mi.json
 .mi-*.json

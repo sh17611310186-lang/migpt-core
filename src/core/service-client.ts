@@ -89,6 +89,7 @@ export class MiServiceClient {
   }
 
   async playAudio(rawUrl: string): Promise<void> {
+    if (rawUrl.length > 4096) throw new Error('Audio URL is too long');
     let url: URL;
     try {
       url = new URL(rawUrl);

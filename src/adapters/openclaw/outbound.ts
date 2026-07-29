@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { ChannelOutboundAdapter } from 'openclaw/plugin-sdk';
 import { resolveMiAccount, type ExtendedOpenClawConfig } from '../../config.js';
+import { publicFailureCode } from '../../core/config.js';
 import { chunkSpeech } from '../../core/speech.js';
 import type { MiInboundMessage } from '../../core/types.js';
 import { getMiGPTRuntime } from '../../runtime.js';
@@ -95,5 +96,5 @@ function normalizeDeviceTarget(target: string): string {
 }
 
 function asError(error: unknown): Error {
-  return error instanceof Error ? error : new Error(String(error));
+  return new Error(publicFailureCode(error));
 }

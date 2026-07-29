@@ -64,6 +64,8 @@ describe('MiServiceClient', () => {
     await expect(client.playAudio('file:///tmp/audio.mp3')).rejects.toThrow(
       'Only HTTP(S) audio URLs are supported',
     );
+    await expect(client.playAudio(`https://example.com/${'x'.repeat(4096)}`))
+      .rejects.toThrow('Audio URL is too long');
   });
 
   it('rejects invalid volume before calling the device', async () => {

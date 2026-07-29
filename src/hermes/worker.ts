@@ -1,4 +1,5 @@
 import { createInterface } from 'node:readline';
+import { redactSecrets } from '../core/config.js';
 import { MiGateway } from '../core/gateway.js';
 import type { MiLogger } from '../core/types.js';
 import { protocolError, type HermesOutput } from './protocol.js';
@@ -73,7 +74,7 @@ function log(
   details?: Record<string, unknown>,
 ): void {
   process.stderr.write(
-    `[migpt-worker] ${level}: ${message}${details ? ` ${JSON.stringify(details)}` : ''}\n`,
+    `[migpt-worker] ${level}: ${message}${details ? ` ${JSON.stringify(redactSecrets(details))}` : ''}\n`,
   );
 }
 

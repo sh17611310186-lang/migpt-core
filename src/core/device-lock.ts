@@ -5,6 +5,7 @@ import { getDataDir } from '../utils/io.js';
 
 export interface DeviceLockOptions {
   accountId: string;
+  accountKey?: string;
   deviceId: string;
   host: string;
   dataDir?: string;
@@ -39,7 +40,7 @@ export class DeviceLock {
 
   constructor(options: DeviceLockOptions) {
     const digest = createHash('sha256')
-      .update(`${options.accountId}:${options.deviceId}`)
+      .update(`${options.accountKey ?? options.accountId}:${options.deviceId}`)
       .digest('hex');
     this.path = join(options.dataDir ?? getDataDir(), 'locks', `${digest}.lock`);
     this.record = {

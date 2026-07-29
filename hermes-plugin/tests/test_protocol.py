@@ -39,6 +39,11 @@ class FakeStdin:
         self.closed = True
 
 
+class BrokenStdin(FakeStdin):
+    async def drain(self):
+        raise BrokenPipeError("password-sentinel")
+
+
 class FakeProcess:
     def __init__(self):
         self.stdin = FakeStdin()
@@ -73,6 +78,19 @@ class FakeProcess:
 
 
 class ProtocolClientTest(unittest.IsolatedAsyncioTestCase):
+    async def test_close_handles_a_broken_worker_pipe(self):
+        process = FakeProcess()
+        process.stdin = BrokenStdin()
+        client = WorkerClient(
+            process_factory=lambda: process,
+            worker_path="worker.js",
+        )
+        await client.start()
+
+        await client.close()
+
+        self.assertIsNotNone(process.returncode)
+
     async def test_correlates_response_and_preserves_events(self):
         process = FakeProcess()
         events = []

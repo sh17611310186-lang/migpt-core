@@ -51,8 +51,8 @@ export async function writeJSON(
     });
     await fs.rename(temporary, filepath);
     await fs.chmod(filepath, 0o600);
-  } catch (err: any) {
-    console.error('❌ 写入文件失败:', err.message);
+  } catch {
+    console.error('❌ 写入 MiGPT 数据文件失败');
   }
 }
 

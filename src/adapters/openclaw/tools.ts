@@ -1,4 +1,5 @@
 import type { OpenClawPluginApi } from 'openclaw/plugin-sdk';
+import { publicFailureCode } from '../../core/config.js';
 import { openClawManager } from './manager.js';
 
 interface DeviceInput {
@@ -72,5 +73,5 @@ export function registerMigptVolumeSkill(api: OpenClawPluginApi): void {
 }
 
 function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  return publicFailureCode(error);
 }

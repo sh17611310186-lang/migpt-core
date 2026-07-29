@@ -150,6 +150,11 @@ class WorkerClient:
                 await self.request("shutdown", {}, timeout=5.0)
             except WorkerError:
                 pass
+            except OSError:
+                try:
+                    process.terminate()
+                except ProcessLookupError:
+                    pass
             if process.stdin:
                 process.stdin.close()
             try:
@@ -231,8 +236,14 @@ class WorkerClient:
 
 
 def _redact_log(value: str) -> str:
+    keys = r"password|passToken|serviceToken|ssecurity|userId|authorization|cookie|api[_-]?key|token"
+    value = re.sub(
+        rf"(?i)([\"']?(?:{keys})[\"']?\s*[:=]\s*)([\"'])(.*?)\2",
+        r"\1\2[REDACTED]\2",
+        value,
+    )
     return re.sub(
-        r"(?i)(password|passToken|serviceToken|ssecurity)([\"'=:\s]+)([^\s,}\"]+)",
-        r"\1\2[REDACTED]",
+        rf"(?i)((?:{keys})\s*[:=]\s*)([^\s,&}}]+)",
+        r"\1[REDACTED]",
         value,
     )
