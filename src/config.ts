@@ -128,6 +128,12 @@ export function resolveMiAccount(
     timeout: accountConfig.timeout ?? migptCfg?.timeout,
     devices: accountConfig.devices ?? migptCfg?.devices ?? [],
     speakerControl: accountConfig.speakerControl ?? migptCfg?.speakerControl,
+    systemPrompt: accountConfig.systemPrompt ?? migptCfg?.systemPrompt,
+    announceOnStart: accountConfig.announceOnStart ?? migptCfg?.announceOnStart,
+    startupMessage: accountConfig.startupMessage ?? migptCfg?.startupMessage,
+    acknowledgeOnReceive:
+      accountConfig.acknowledgeOnReceive ?? migptCfg?.acknowledgeOnReceive,
+    receiveMessage: accountConfig.receiveMessage ?? migptCfg?.receiveMessage,
   };
 
   // 检查是否已配置
