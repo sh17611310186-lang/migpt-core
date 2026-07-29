@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { MiService } from './service.js';
 import { firstOf, lastOf } from './utils/parse.js';
 
+export { MiMessagePoller } from './core/message-poller.js';
+
 export interface IMessage {
   id: string;
   sender: 'user';

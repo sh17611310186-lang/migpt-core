@@ -56,6 +56,16 @@ export interface MiHostAdapter {
   deliverInbound(message: MiInboundMessage): Promise<void>;
 }
 
+export interface MiDeviceHandle {
+  start(signal?: AbortSignal): Promise<void>;
+  stop(): Promise<void>;
+  playText(text: string): Promise<void>;
+  playAudio(url: string): Promise<void>;
+  getVolume(): Promise<number | undefined>;
+  setVolume(volume: number): Promise<void>;
+  getStatus(): MiDeviceStatus;
+}
+
 export type MiDeviceState =
   | 'idle'
   | 'starting'
