@@ -13,13 +13,17 @@
   "main": "dist/index.js",
   "scripts": {
     "build": "tsup",
-    "dev": "tsup --watch"
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:python": "python3 -m unittest discover -s hermes-plugin/tests -v",
+    "check": "npm run test && npm run test:python && npm run build"
   },
   "files": [
     "dist",
     "src",
     "index.ts",
     "skills",
+    "hermes-plugin",
     "openclaw.plugin.json",
     "tsconfig.json"
   ],
@@ -48,7 +52,8 @@
     "@types/node": "^22.14.0",
     "@types/pako": "^2.0.4",
     "tsup": "^8.4.0",
-    "typescript": "^5.8.2"
+    "typescript": "^5.8.2",
+    "vitest": "^2.1.9"
   },
   "engines": {
     "node": ">=18"
