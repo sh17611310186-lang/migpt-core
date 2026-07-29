@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['index.ts', 'src/**/*.ts'],
+  entry: ['index.ts', 'hermes-worker.ts', 'src/**/*.ts'],
   format: ['esm'],
   dts: true,
   splitting: false,

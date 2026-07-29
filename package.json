@@ -11,6 +11,9 @@
   ],
   "type": "module",
   "main": "dist/index.js",
+  "bin": {
+    "migpt-hermes-worker": "dist/hermes-worker.js"
+  },
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
