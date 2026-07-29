@@ -1,19 +1,21 @@
-// Re-export types from config.ts
 export type {
   MiGPTConfig,
   MiGPTAccountConfig,
   ResolvedMiAccount,
   ExtendedOpenClawConfig,
 } from './config.js';
-
-// Message types
-export interface IMessage {
-  id: string;
-  sender: 'user';
-  text: string;
-  timestamp: number;
-  deviceId: string;
-}
+export type { IMessage } from './message.js';
+export type {
+  MiAccountConfig,
+  MiAccountInput,
+  MiDeviceHandle,
+  MiDeviceState,
+  MiDeviceStatus,
+  MiHostAdapter,
+  MiInboundMessage,
+  MiLogger,
+  SpeakerControl,
+} from './core/types.js';
 
 // Device types
 export interface MiDevice {

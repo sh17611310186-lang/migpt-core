@@ -79,18 +79,8 @@ declare module 'openclaw/plugin-sdk' {
 
   export interface OpenClawPluginApi {
     runtime: PluginRuntime;
-    logger: any;
     registerChannel(options: { plugin: any }): void;
     registerTool(tool: any): void;
-    registerGatewayMethod(name: string, handler: any): void;
-    registerHttpRoute(handler: any): void;
-    registerCli(handler: any, options?: any): void;
-    registerCommand(command: any): void;
-    registerService(service: any): void;
-    registerContextEngine(id: string, factory: any): void;
-    registerHook(event: string, handler: any, options?: any): void;
-    registerProvider(provider: any): void;
-    on(event: string, handler: any, options?: any): void;
   }
   
   export interface ChannelPlugin<T = any> {

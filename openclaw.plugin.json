@@ -1,112 +1,183 @@
 {
   "id": "migpt-claw",
   "name": "MiGPT Channel",
-  "description": "小米小爱音箱 OpenClaw Channel 插件",
+  "description": "小米小爱音箱 OpenClaw Channel 适配器",
   "channels": ["migpt"],
   "skills": ["./skills/migpt-volume"],
   "configSchema": {
+    "$defs": {
+      "account": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": { "type": "boolean", "default": false },
+          "name": { "type": "string" },
+          "userId": { "type": "string", "description": "小米账号 ID" },
+          "password": {
+            "type": "string",
+            "description": "小米账号密码；PassToken 失效后重新登录时需要"
+          },
+          "passToken": {
+            "type": "string",
+            "description": "小米 PassToken；可复用有效登录态，建议同时配置密码"
+          },
+          "devices": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 1,
+            "description": "与米家 App 完全一致的设备名称列表"
+          },
+          "speakerControl": {
+            "type": "string",
+            "enum": ["mina", "miot"],
+            "default": "mina",
+            "description": "音箱控制方式"
+          },
+          "heartbeat": {
+            "type": "number",
+            "minimum": 250,
+            "maximum": 60000,
+            "default": 1000,
+            "description": "消息轮询间隔（毫秒）"
+          },
+          "timeout": {
+            "type": "number",
+            "minimum": 1000,
+            "maximum": 120000,
+            "default": 5000,
+            "description": "小米 API 请求超时（毫秒）"
+          },
+          "streaming": {
+            "type": "boolean",
+            "default": true,
+            "description": "是否分块播报长回复"
+          },
+          "textChunkLimit": {
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 1000,
+            "default": 200,
+            "description": "单个语音分块的最大字符数"
+          },
+          "volume": {
+            "type": "integer",
+            "minimum": 6,
+            "maximum": 100,
+            "description": "启动后的默认音量"
+          },
+          "debug": { "type": "boolean", "default": false },
+          "systemPrompt": {
+            "type": "string",
+            "description": "只对当前音箱轮次生效的附加行为提示"
+          },
+          "announceOnStart": {
+            "type": "boolean",
+            "default": false,
+            "description": "启动时是否播报上线文案"
+          },
+          "startupMessage": {
+            "type": "string",
+            "default": "MiGPT 已上线，随时为您服务",
+            "description": "上线播报文案"
+          },
+          "acknowledgeOnReceive": {
+            "type": "boolean",
+            "default": false,
+            "description": "收到用户语音时是否先播报确认"
+          },
+          "receiveMessage": {
+            "type": "string",
+            "default": "收到，处理中",
+            "description": "收到用户语音后的确认文案"
+          }
+        }
+      }
+    },
     "type": "object",
     "additionalProperties": false,
     "properties": {
-      "userId": {
-        "type": "string",
-        "description": "小米账号 ID"
-      },
+      "enabled": { "type": "boolean", "default": false },
+      "defaultAccount": { "type": "string", "default": "default" },
+      "userId": { "type": "string", "description": "小米账号 ID" },
       "password": {
         "type": "string",
-        "description": "小米账号密码"
+        "description": "小米账号密码；PassToken 失效后重新登录时需要"
       },
       "passToken": {
         "type": "string",
-        "description": "小米 PassToken（可选，如果提供则不需要密码）"
+        "description": "小米 PassToken；可复用有效登录态，建议同时配置密码"
       },
       "devices": {
         "type": "array",
         "items": { "type": "string" },
-        "description": "设备名称列表"
-      },
-      "systemPrompt": {
-        "type": "string",
-        "description": "系统提示词，用于定制 AI 在音箱场景下的行为规范"
-      },
-      "heartbeat": {
-        "type": "number",
-        "description": "消息轮询间隔（毫秒）",
-        "default": 1000
+        "minItems": 1,
+        "description": "与米家 App 完全一致的设备名称列表"
       },
       "speakerControl": {
         "type": "string",
         "enum": ["mina", "miot"],
-        "description": "音箱控制方式"
+        "default": "mina"
       },
-      "announceOnStart": {
-        "type": "boolean",
-        "description": "启动时是否播报上线文案",
-        "default": false
+      "heartbeat": {
+        "type": "number",
+        "minimum": 250,
+        "maximum": 60000,
+        "default": 1000
       },
+      "timeout": {
+        "type": "number",
+        "minimum": 1000,
+        "maximum": 120000,
+        "default": 5000
+      },
+      "streaming": { "type": "boolean", "default": true },
+      "textChunkLimit": {
+        "type": "integer",
+        "minimum": 20,
+        "maximum": 1000,
+        "default": 200
+      },
+      "volume": { "type": "integer", "minimum": 6, "maximum": 100 },
+      "debug": { "type": "boolean", "default": false },
+      "systemPrompt": {
+        "type": "string",
+        "description": "只对当前音箱轮次生效的附加行为提示"
+      },
+      "announceOnStart": { "type": "boolean", "default": false },
       "startupMessage": {
         "type": "string",
-        "description": "上线播报文案",
-        "default": "您的小龙虾已上线，随时为您服务"
+        "default": "MiGPT 已上线，随时为您服务"
       },
-      "acknowledgeOnReceive": {
-        "type": "boolean",
-        "description": "收到消息时是否回复收到",
-        "default": false
-      },
-      "receiveMessage": {
+      "acknowledgeOnReceive": { "type": "boolean", "default": false },
+      "receiveMessage": { "type": "string", "default": "收到，处理中" },
+      "devicePolicy": {
         "type": "string",
-        "description": "收到消息回复文案",
-        "default": "收到，处理中"
+        "enum": ["pairing", "allowlist", "open"]
+      },
+      "allowFrom": {
+        "type": "array",
+        "items": { "type": ["string", "number"] }
+      },
+      "accounts": {
+        "type": "object",
+        "additionalProperties": { "$ref": "#/$defs/account" },
+        "description": "按账户 ID 隔离的覆盖配置"
       }
     }
   },
   "uiHints": {
-    "userId": {
-      "label": "小米账号 ID",
-      "placeholder": "请输入小米账号"
-    },
-    "password": {
-      "label": "密码",
-      "sensitive": true,
-      "placeholder": "请输入小米账号密码"
-    },
-    "passToken": {
-      "label": "PassToken",
-      "sensitive": true,
-      "placeholder": "可选，如果提供则不需要密码"
-    },
-    "devices": {
-      "label": "设备列表",
-      "placeholder": "客厅音箱，卧室音箱"
-    },
-    "systemPrompt": {
-      "label": "系统提示词",
-      "placeholder": "自定义 AI 在音箱场景下的行为规范"
-    },
-    "heartbeat": {
-      "label": "轮询间隔",
-      "placeholder": "1000"
-    },
-    "speakerControl": {
-      "label": "控制方式",
-      "placeholder": "mina 或 miot"
-    },
-    "announceOnStart": {
-      "label": "启动时播报",
-      "description": "启用后，音箱启动时会播报上线文案"
-    },
-    "startupMessage": {
-      "label": "上线文案",
-      "placeholder": "您的小龙虾已上线，随时为您服务"
-    },
-    "acknowledgeOnReceive": {
-      "label": "收到消息回复",
-      "description": "启用后，收到消息时会播放提示音"
-    },
-    "receiveMessage": {
-      "label": "回复文案",
-      "placeholder": "收到，处理中"
-    }
+    "userId": { "label": "小米账号 ID", "placeholder": "123456789" },
+    "password": { "label": "密码", "sensitive": true },
+    "passToken": { "label": "PassToken", "sensitive": true },
+    "devices": { "label": "设备列表", "placeholder": "客厅音箱，卧室音箱" },
+    "defaultAccount": { "label": "默认账户" },
+    "systemPrompt": { "label": "附加音箱提示词" },
+    "heartbeat": { "label": "轮询间隔（毫秒）" },
+    "timeout": { "label": "请求超时（毫秒）" },
+    "speakerControl": { "label": "控制方式" },
+    "announceOnStart": { "label": "启动播报" },
+    "startupMessage": { "label": "上线文案" },
+    "acknowledgeOnReceive": { "label": "接收确认" },
+    "receiveMessage": { "label": "确认文案" }
   }
 }

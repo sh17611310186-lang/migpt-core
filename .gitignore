@@ -2,5 +2,13 @@ dist/
 node_modules/
 .worktrees/
 .migpt/
+.mi.json
+.mi-*.json
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.coverage
+coverage/
+htmlcov/
+*.tgz
+hermes-worker*.log

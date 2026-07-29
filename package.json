@@ -1,13 +1,16 @@
 {
   "version": "1.0.0",
   "name": "migpt-claw",
-  "description": "小米小爱音箱 OpenClaw Channel 插件",
+  "description": "小米小爱音箱 OpenClaw Channel 与 Hermes Gateway 双适配器",
   "keywords": [
     "openclaw",
+    "hermes",
+    "hermes-agent",
     "xiaomi",
     "mi-gpt",
     "mico",
-    "channel"
+    "channel",
+    "gateway"
   ],
   "type": "module",
   "main": "dist/index.js",
@@ -16,6 +19,7 @@
   },
   "scripts": {
     "build": "tsup",
+    "prepack": "npm run build",
     "dev": "tsup --watch",
     "test": "vitest run",
     "test:python": "python3 -m unittest discover -s hermes-plugin/tests -v",
@@ -26,7 +30,9 @@
     "src",
     "index.ts",
     "skills",
-    "hermes-plugin",
+    "hermes-plugin/*.py",
+    "hermes-plugin/plugin.yaml",
+    "hermes-plugin/skills",
     "openclaw.plugin.json",
     "tsconfig.json"
   ],

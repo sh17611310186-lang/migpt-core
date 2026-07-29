@@ -7,7 +7,7 @@ import { registerMigptVolumeSkill } from './src/adapters/openclaw/tools.js';
 const plugin = {
   id: 'migpt-claw',
   name: 'MiGPT',
-  description: '小米小爱音箱 OpenClaw Channel 插件',
+  description: '小米小爱音箱 OpenClaw Channel 适配器',
   configSchema: emptyPluginConfigSchema(),
   register(api: OpenClawPluginApi) {
     setMiGPTRuntime(api.runtime);
@@ -34,5 +34,6 @@ export * from './src/core/service-client.js';
 export * from './src/core/speech.js';
 export * from './src/core/types.js';
 export * from './src/adapters/openclaw/manager.js';
+export * from './src/hermes/protocol.js';
 export * from './src/config.js';
 export * from './src/types.js';

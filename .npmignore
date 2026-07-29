@@ -1,0 +1,13 @@
+hermes-plugin/tests/
+tests/
+docs/
+.migpt/
+.mi.json
+.mi-*.json
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+coverage/
+htmlcov/
+hermes-worker*.log
