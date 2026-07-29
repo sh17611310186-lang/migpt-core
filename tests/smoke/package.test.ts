@@ -24,22 +24,29 @@ describe('package surface', () => {
       expect.arrayContaining(['openclaw', 'hermes']),
     );
     expect(packageJson.scripts).toMatchObject({
+      prepack: 'npm run build',
       test: 'vitest run',
       'test:python': 'python3 -m unittest discover -s hermes-plugin/tests -v',
     });
   });
 
   it('packs both adapters and their skills', () => {
+    const environment = {
+      ...process.env,
+      npm_config_cache: join(tmpdir(), 'migpt-npm-cache'),
+    };
+    execFileSync('npm', ['run', 'build'], {
+      cwd: projectRoot,
+      encoding: 'utf8',
+      env: environment,
+    });
     const output = execFileSync(
       'npm',
       ['pack', '--dry-run', '--json', '--ignore-scripts'],
       {
         cwd: projectRoot,
         encoding: 'utf8',
-        env: {
-          ...process.env,
-          npm_config_cache: join(tmpdir(), 'migpt-npm-cache'),
-        },
+        env: environment,
       },
     );
     const [pack] = JSON.parse(output) as Array<{
