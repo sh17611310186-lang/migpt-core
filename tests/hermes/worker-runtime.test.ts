@@ -76,4 +76,32 @@ describe('HermesWorkerRuntime', () => {
     await runtime.handle({ version: 1, type: 'shutdown', requestId: 'stop-2' });
     expect(gateway.stop).toHaveBeenCalledTimes(1);
   });
+
+  it('reports startup failure when no configured device connects', async () => {
+    const gateway = fakeGateway();
+    const failedStatus = {
+      accountId: 'main', deviceId: 'kitchen', deviceName: 'kitchen',
+      state: 'error' as const, lastError: 'REQUEST_FAILED',
+    };
+    gateway.startAccount.mockResolvedValue([failedStatus]);
+    gateway.listStatus.mockReturnValue([failedStatus]);
+    const runtime = new HermesWorkerRuntime(gateway);
+    const account = {
+      accountId: 'main', enabled: true, userId: 'user', password: 'secret',
+      devices: ['kitchen'], speakerControl: 'mina' as const, heartbeat: 1000,
+      timeout: 5000, streaming: true, textChunkLimit: 200, debug: false,
+      announceOnStart: false, startupMessage: 'ready',
+      acknowledgeOnReceive: false, receiveMessage: 'received',
+    };
+    await runtime.handle({
+      version: 1, type: 'initialize', requestId: 'init', accounts: [account],
+    });
+
+    await expect(runtime.handle({
+      version: 1, type: 'start', requestId: 'start',
+    })).resolves.toMatchObject({
+      type: 'error',
+      error: { code: 'START_FAILED', retryable: true },
+    });
+  });
 });

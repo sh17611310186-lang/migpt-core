@@ -72,7 +72,14 @@ export class HermesWorkerRuntime {
           const settled = await Promise.allSettled(
             this.accounts.map((account) => this.gateway.startAccount(account)),
           );
-          const failed = settled.some((result) => result.status === 'rejected');
+          const statuses = settled.flatMap((result) => (
+            result.status === 'fulfilled' ? result.value : []
+          ));
+          const failed = settled.some((result) => result.status === 'rejected')
+            || (
+              statuses.some((status) => status.state === 'error')
+              && !statuses.some((status) => status.state === 'connected')
+            );
           if (failed) {
             return protocolError(request.requestId, {
               code: 'START_FAILED',

@@ -56,6 +56,8 @@ class WorkerClient:
         self._process = None
         self._reader_task: Optional[asyncio.Task] = None
         self._stderr_task: Optional[asyncio.Task] = None
+        self._event_task: Optional[asyncio.Task] = None
+        self._event_queue: asyncio.Queue[dict[str, Any]] = asyncio.Queue()
         self._pending: dict[str, asyncio.Future] = {}
         self._write_lock = asyncio.Lock()
         self._closing = False
@@ -101,7 +103,9 @@ class WorkerClient:
             )
         if not self._process.stdin or not self._process.stdout:
             raise WorkerError("Worker process is missing stdio pipes")
+        self._event_queue = asyncio.Queue()
         self._reader_task = asyncio.create_task(self._read_stdout())
+        self._event_task = asyncio.create_task(self._dispatch_events())
         if self._process.stderr:
             self._stderr_task = asyncio.create_task(self._read_stderr())
 
@@ -166,11 +170,17 @@ class WorkerClient:
                 except asyncio.TimeoutError:
                     process.kill()
                     await process.wait()
-        for task in (self._reader_task, self._stderr_task):
+        for task in (self._reader_task, self._stderr_task, self._event_task):
             if task and not task.done():
                 task.cancel()
         await asyncio.gather(
-            *(task for task in (self._reader_task, self._stderr_task) if task),
+            *(
+                task for task in (
+                    self._reader_task,
+                    self._stderr_task,
+                    self._event_task,
+                ) if task
+            ),
             return_exceptions=True,
         )
         self._fail_pending(WorkerExitedError("MiGPT Worker closed"))
@@ -216,9 +226,22 @@ class WorkerClient:
                 future.set_result(message.get("result"))
             return
         if message_type in {"inbound_message", "status_changed"} and self._event_handler:
-            result = self._event_handler(message)
-            if inspect.isawaitable(result):
-                await result
+            self._event_queue.put_nowait(message)
+
+    async def _dispatch_events(self) -> None:
+        while True:
+            message = await self._event_queue.get()
+            try:
+                if self._event_handler:
+                    result = self._event_handler(message)
+                    if inspect.isawaitable(result):
+                        await result
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                logger.error("MiGPT Worker event handler failed")
+            finally:
+                self._event_queue.task_done()
 
     async def _read_stderr(self) -> None:
         while self._process and self._process.stderr:

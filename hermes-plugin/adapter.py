@@ -226,7 +226,7 @@ def normalize_accounts(extra: dict[str, Any]) -> list[dict[str, Any]]:
     for account_id, override in entries:
         merged = {**extra, **(override or {})}
         merged.pop("accounts", None)
-        accounts.append({
+        account = {
             "accountId": account_id,
             "enabled": bool(merged.get("enabled", True)),
             "name": merged.get("name"),
@@ -246,7 +246,8 @@ def normalize_accounts(extra: dict[str, Any]) -> list[dict[str, Any]]:
             "startupMessage": merged.get("startupMessage", "MiGPT 已上线，随时为您服务"),
             "acknowledgeOnReceive": bool(merged.get("acknowledgeOnReceive", False)),
             "receiveMessage": merged.get("receiveMessage", "收到，处理中"),
-        })
+        }
+        accounts.append({key: value for key, value in account.items() if value is not None})
     return accounts
 
 

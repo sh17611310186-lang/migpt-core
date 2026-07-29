@@ -81,7 +81,7 @@ install_hermes_stubs()
 PLUGIN_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PLUGIN_DIR))
 
-from adapter import MiGPTAdapter  # noqa: E402
+from adapter import MiGPTAdapter, normalize_accounts  # noqa: E402
 
 
 class FakeClient:
@@ -182,6 +182,20 @@ class AdapterTest(unittest.IsolatedAsyncioTestCase):
         ]
         with self.assertRaisesRegex(ValueError, "TARGET_REQUIRED"):
             adapter.resolve_target()
+
+
+class AccountNormalizationTest(unittest.TestCase):
+    def test_omits_unset_optional_values_from_worker_payload(self):
+        [account] = normalize_accounts({
+            "userId": "user",
+            "password": "secret",
+            "devices": ["kitchen"],
+        })
+
+        self.assertNotIn("name", account)
+        self.assertNotIn("passToken", account)
+        self.assertNotIn("volume", account)
+        self.assertNotIn("systemPrompt", account)
 
 
 class PluginRegistrationTest(unittest.TestCase):

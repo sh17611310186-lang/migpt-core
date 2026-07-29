@@ -28,9 +28,11 @@ class FakeStdin:
     def __init__(self):
         self.messages = []
         self.closed = False
+        self.written = asyncio.Event()
 
     def write(self, data):
         self.messages.append(json.loads(data.decode()))
+        self.written.set()
 
     async def drain(self):
         return None
@@ -118,6 +120,42 @@ class ProtocolClientTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(events[0]["eventId"], "event-1")
         await process.exit(0)
         await client.close()
+
+    async def test_event_handler_can_issue_worker_requests(self):
+        process = FakeProcess()
+        handled = asyncio.Event()
+        client = WorkerClient(
+            process_factory=lambda: process,
+            worker_path="worker.js",
+            request_timeout=0.05,
+        )
+
+        async def handle_event(_event):
+            result = await client.request("get_status", {})
+            if result == []:
+                handled.set()
+
+        client.set_event_handler(handle_event)
+        await client.start()
+        try:
+            await process.emit({
+                "version": 1,
+                "type": "inbound_message",
+                "eventId": "event-reentrant",
+                "message": {"id": "message-reentrant"},
+            })
+            await asyncio.wait_for(process.stdin.written.wait(), timeout=0.2)
+            await process.emit({
+                "version": 1,
+                "type": "response",
+                "requestId": process.last_request_id,
+                "result": [],
+            })
+
+            await asyncio.wait_for(handled.wait(), timeout=0.2)
+        finally:
+            await process.exit(0)
+            await client.close()
 
     async def test_fails_pending_requests_on_exit(self):
         process = FakeProcess()
