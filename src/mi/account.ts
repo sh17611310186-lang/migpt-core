@@ -10,9 +10,7 @@ const kLoginAPI = 'https://account.xiaomi.com/pass';
 export async function getAccount(_account: MiAccount): Promise<MiAccount | undefined> {
   let account = _account;
   
-  // 打印使用的认证方式
-  console.log('🔐 认证信息:', {
-    userId: account.userId,
+  console.log('🔐 小米账号认证开始:', {
     hasPassToken: !!account.passToken,
     hasPassword: !!account.password,
     hasServiceToken: !!account.serviceToken,
@@ -59,11 +57,11 @@ export async function getAccount(_account: MiAccount): Promise<MiAccount | undef
     { cookies: _getLoginCookies(account) },
   );
   if (res.isError) {
-    console.error('❌ 登录失败', res);
+    console.error('❌ 小米账号登录请求失败');
     return undefined;
   }
   let pass = parseAuthPass(res);
-  console.log('📝 serviceLogin 响应:', { code: pass.code, description: pass.description,res: res });
+  console.log('📝 登录状态:', { code: pass.code, description: pass.description });
   
   if (pass.code !== 0) {
     // 登录态失效，重新登录
@@ -87,10 +85,9 @@ export async function getAccount(_account: MiAccount): Promise<MiAccount | undef
       cookies: _getLoginCookies(account),
     });
     if (res.isError) {
-      console.error('❌ OAuth2 登录失败', res);
+      console.error('❌ 小米账号密码认证请求失败');
       return undefined;
     }
-    console.log('返回结果：', res.data);
     pass = parseAuthPass(res);
     console.log('📝 serviceLoginAuth2 响应:', {
       code: pass.code,
@@ -101,7 +98,6 @@ export async function getAccount(_account: MiAccount): Promise<MiAccount | undef
   }
   if (pass.location?.includes('identity/authStart')) {
     console.error('❌ 本次登录需要验证码，请检查 passToken 是否正确');
-    console.log('💡 当前使用的 passToken:', account.passToken?.slice(0, 20) + '...');
     return undefined;
   }
   if (!pass.location || !pass.nonce || !pass.ssecurity) {
@@ -122,18 +118,15 @@ export async function getAccount(_account: MiAccount): Promise<MiAccount | undef
   if (!serviceToken) {
     return undefined;
   }
-  console.log('✅ 获取 serviceToken 成功',{account:account,serviceToken:serviceToken});
+  console.log('✅ 小米服务登录成功');
   account = { ...account, pass: pass as any, serviceToken };
-  console.log('📱 正在获取设备信息... account.did =', account.did);
-  console.log('📱 使用的 deviceId:', account.deviceId);
+  console.log('📱 正在获取设备信息');
   
   // 根据 sid 选择调用对应的服务
   if (account.sid === 'micoapi') {
     account = await MiNA.getDevice(account as any);
-    console.log('📱 MiNA.getDevice 结果：account.device =', account?.device);
   } else if (account.sid === 'xiaomiio') {
     account = await MIoT.getDevice(account as any);
-    console.log('📱 MIoT.getDevice 结果：account.device =', account?.device);
   }
   
   if (account.did && !account.device) {
@@ -146,7 +139,7 @@ export async function getAccount(_account: MiAccount): Promise<MiAccount | undef
     );
     return undefined;
   }
-  console.log('✅ 设备信息获取成功:', (account.device as any)?.name || (account.device as any)?.alias);
+  console.log('✅ 设备信息获取成功');
   return account;
 }
 

@@ -1,8 +1,8 @@
+import { createHash } from 'node:crypto';
 import { readJSON, writeJSON } from '../utils/io.js';
 import { getAccount } from './account.js';
 import { MiNA } from './mina.js';
 import { MIoT } from './miot.js';
-import { Debugger } from '../utils/debug.js';
 import type { MiAccount, MiPass } from './typing.js';
 
 interface Store {
@@ -35,16 +35,23 @@ export function updateMiAccount(account: MiAccount): (updated: MiAccount) => voi
   };
 }
 
-export async function getMiService(config: {
+export interface GetMiServiceConfig {
   service: 'miot' | 'mina';
   userId?: string;
   password?: string;
   passToken?: string;
   did?: string;
   relogin?: boolean;
-}): Promise<MiNA | MIoT | undefined> {
-  const { service, relogin, ...rest } = config;
-  const overrides: any = relogin ? {} : rest;
+  timeout?: number;
+  cacheKey?: string;
+  dataDir?: string;
+}
+
+export async function getMiService(
+  config: GetMiServiceConfig,
+): Promise<MiNA | MIoT | undefined> {
+  const { service, relogin, cacheKey, dataDir, ...rest } = config;
+  const overrides: any = rest;
 
   // 如果有 passToken，同时设置 pass 对象
   if (overrides.passToken) {
@@ -54,10 +61,16 @@ export async function getMiService(config: {
     };
   }
 
-  const store: Store = (await readJSON(kConfigFile)) ?? {};
+  const digest = createHash('sha256')
+    .update(cacheKey ?? rest.userId ?? 'default')
+    .digest('hex')
+    .slice(0, 16);
+  const cacheFile = `${kConfigFile.slice(0, -5)}-${digest}.json`;
+  const store: Store = (await readJSON(cacheFile, dataDir)) ?? {};
   
   // 从缓存中获取 deviceId，如果没有则生成新的（16 位随机大写字母）
-  let deviceId = store[service]?.deviceId;
+  const cached = relogin ? undefined : store[service];
+  let deviceId = cached?.deviceId;
   if (!deviceId) {
     deviceId = Array(16).fill(0).map(() => 
       'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[Math.floor(Math.random() * 36)]
@@ -67,13 +80,12 @@ export async function getMiService(config: {
   // 构建账户信息，优先使用传入的参数，其次使用缓存
   let account = {
     deviceId,
-    ...store[service],
+    ...cached,
     ...overrides,
     sid: service === 'miot' ? 'xiaomiio' : 'micoapi',
   } as MiAccount;
   
   // 从缓存中补充 pass 信息（如果有）
-  const cached = store[service];
   if (cached?.pass) {
     account.pass = {
       ...account.pass,
@@ -93,13 +105,12 @@ export async function getMiService(config: {
   }
 
   const result = await getAccount(account);
-  if (Debugger.debug) {
-    console.log('💡 getAccount 结果：',{result:result});
-  }
   if (!result?.serviceToken || !result.pass?.ssecurity) {
     return undefined;
   }
-  store[service] = result;
-  await writeJSON(kConfigFile, store);
+  const cacheAccount = { ...result };
+  delete cacheAccount.password;
+  store[service] = cacheAccount;
+  await writeJSON(cacheFile, store, dataDir);
   return service === 'miot' ? new MIoT(result as any) : new MiNA(result as any);
 }

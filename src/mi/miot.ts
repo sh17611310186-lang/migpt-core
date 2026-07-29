@@ -1,4 +1,3 @@
-import { jsonEncode } from '../utils/parse.js';
 import { decodeMIoT, encodeFormData, encodeMIoT } from '../utils/codec.js';
 import { Http } from '../utils/http.js';
 import { updateMiAccount } from './common.js';
@@ -23,7 +22,7 @@ export class MIoT {
       getHuamiDevices: 0,
     });
     if (Debugger.debug) {
-      console.log('🐛 MIoT 设备列表：', jsonEncode(devices, { prettier: true }));
+      console.log('🐛 MIoT 设备数量：', devices?.list?.length ?? 0);
     }
     const device = (devices?.list ?? []).find((e: any) =>
       [e.did, e.name, e.mac].includes(account.did),
@@ -58,14 +57,7 @@ export class MIoT {
     };
 
     const data = encodeMIoT(path, _data, account.pass!.ssecurity!);
-    if (Debugger.debug) {
-      console.log('MIoT 请求:', {
-        url,
-        method,
-        cookies: config.cookies,
-        body: data,
-      });
-    }
+    if (Debugger.debug) console.log('🐛 MIoT 请求:', { path, method });
 
     let res: any;
     if (method === 'GET') {
@@ -73,9 +65,6 @@ export class MIoT {
     } else {
       // POST body 使用 application/x-www-form-urlencoded 格式
       const formData = encodeFormData(data);
-      if (Debugger.debug) {
-        console.log('POST body:', formData);
-      }
       res = await Http.post(url, formData, {
         ...config,
         headers: {
@@ -87,7 +76,7 @@ export class MIoT {
     
     // 检查错误
     if (res.status === 401) {
-      console.error('❌ 401 错误响应:', res.data);
+      console.error('❌ MIoT 认证已失效');
       return undefined;
     }
     
@@ -112,7 +101,7 @@ export class MIoT {
       }
     }
     
-    console.error('❌ 未知响应格式:', res);
+    console.error('❌ MIoT 返回未知响应格式');
     return undefined;
   }
 

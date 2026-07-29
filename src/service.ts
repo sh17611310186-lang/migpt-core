@@ -3,6 +3,7 @@ import { MIoT } from './mi/miot.js';
 import { getMiService } from './mi/common.js';
 import { assert, sleep } from './utils/parse.js';
 import { Debugger } from './utils/debug.js';
+export { MiServiceClient } from './core/service-client.js';
 
 export interface MiServiceConfig {
   /** 小米 ID（数字） */
@@ -101,7 +102,6 @@ class _MiService {
       console.log('🚀 开始初始化 MiService...');
       console.log('📋 配置信息:', {
         did,
-        userId: config.userId,
         hasPassword: !!config.password,
         hasPassToken: !!config.passToken,
         debug: config.debug,
@@ -175,7 +175,7 @@ class _MiService {
 
       return true;
     } catch (err: any) {
-      console.error('❌ 初始化失败:',{err:err,message: err.message});
+      console.error('❌ 初始化失败:', err.message);
       return false;
     } finally {
       this._initializing = false;

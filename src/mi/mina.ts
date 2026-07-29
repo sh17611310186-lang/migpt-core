@@ -21,29 +21,18 @@ export class MiNA {
     }
     const devices = await MiNA.__callMiNA(account, 'GET', '/admin/v2/device_list');
     if (Debugger.debug) {
-      console.log('🐛 MiNA 设备列表：', jsonEncode(devices, { prettier: true }));
+      console.log('🐛 MiNA 设备数量：', Array.isArray(devices) ? devices.length : 0);
     }
-
-    console.log('🔍 查找设备 account.did:', account.did);
     
     const device = (devices ?? []).find((e: any) => {
-      const matches = [e.deviceID, e.miotDID, e.name, e.alias, e.mac].includes(account.did);
-      console.log(`🔍 检查设备 ${e.name} (miotDID: ${e.miotDID}):`, {
-        deviceID: e.deviceID,
-        miotDID: e.miotDID,
-        name: e.name,
-        alias: e.alias,
-        mac: e.mac,
-        matches,
-      });
-      return matches;
+      return [e.deviceID, e.miotDID, e.name, e.alias, e.mac].includes(account.did);
     });
     
     if (device) {
       account.device = { ...device, deviceId: device.deviceID };
       console.log('✅ 找到设备:', device.name);
     } else {
-      console.error('❌ 未找到匹配的设备，account.did:', account.did);
+      console.error('❌ 未找到匹配的小爱音箱设备');
     }
     return account;
   }
@@ -254,4 +243,3 @@ export class MiNA {
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
-
