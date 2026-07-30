@@ -1,7 +1,7 @@
 import type { ChannelOnboardingAdapter } from 'openclaw/plugin-sdk';
-import type { MiServiceConfig } from './service.js';
-import { normalizeAccount } from './core/config.js';
-import { MiServiceClient } from './core/service-client.js';
+import { normalizeAccount } from '../../core/config.js';
+import { MiServiceClient } from '../../core/service-client.js';
+import type { MiAccountInput } from '../../core/types.js';
 
 export const miGPTOnboardingAdapter: ChannelOnboardingAdapter = {
   async selectAccount({ accounts }: { accounts: string[] }) {
@@ -49,7 +49,7 @@ export const miGPTOnboardingAdapter: ChannelOnboardingAdapter = {
   },
 
   async validateCredentials({ input }: { input: any }) {
-    const config: MiServiceConfig = {
+    const config: MiAccountInput = {
       userId: input.userId,
       password: input.password,
       passToken: input.passToken,

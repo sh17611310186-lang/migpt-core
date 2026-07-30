@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { OpenClawManager } from '../../src/adapters/openclaw/manager.js';
-import type { MiAccountConfig, MiDeviceStatus } from '../../src/core/types.js';
+import { OpenClawManager } from '../../../src/adapters/openclaw/manager.js';
+import type { MiAccountConfig, MiDeviceStatus } from '../../../src/core/types.js';
 
 function account(accountId: string, deviceId: string): MiAccountConfig {
   return {

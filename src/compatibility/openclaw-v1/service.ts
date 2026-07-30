@@ -1,10 +1,10 @@
-import { getMiService } from './integrations/xiaomi/common.js';
-import { Debugger } from './integrations/xiaomi/debug.js';
-import { MiNA } from './integrations/xiaomi/mina.js';
-import { MIoT } from './integrations/xiaomi/miot.js';
-import { assert, sleep } from './integrations/xiaomi/parse.js';
-import { publicFailureCode } from './core/config.js';
-export { MiServiceClient } from './core/service-client.js';
+import { publicFailureCode } from '../../core/config.js';
+import { getMiService } from '../../integrations/xiaomi/common.js';
+import { Debugger } from '../../integrations/xiaomi/debug.js';
+import { MiNA } from '../../integrations/xiaomi/mina.js';
+import { MIoT } from '../../integrations/xiaomi/miot.js';
+import { assert, sleep } from '../../integrations/xiaomi/parse.js';
+export { MiServiceClient } from '../../core/service-client.js';
 
 export interface MiServiceConfig {
   /** 小米 ID（数字） */

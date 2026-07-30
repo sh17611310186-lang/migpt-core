@@ -1,5 +1,5 @@
 import { MiService } from './service.js';
-import { publicFailureCode } from './core/config.js';
+import { publicFailureCode } from '../../core/config.js';
 
 export interface IPlayOptions {
   text?: string;

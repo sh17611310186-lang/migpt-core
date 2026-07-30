@@ -1,7 +1,7 @@
 import type { OpenClawPluginApi } from 'openclaw/plugin-sdk';
 import { emptyPluginConfigSchema } from 'openclaw/plugin-sdk';
-import { miGPTPlugin } from './src/channel.js';
-import { setMiGPTRuntime } from './src/runtime.js';
+import { miGPTPlugin } from './src/adapters/openclaw/channel.js';
+import { setMiGPTRuntime } from './src/adapters/openclaw/runtime.js';
 import { registerMigptVolumeSkill } from './src/adapters/openclaw/tools.js';
 
 const plugin = {
@@ -18,12 +18,10 @@ const plugin = {
 
 export default plugin;
 
-export { miGPTPlugin } from './src/channel.js';
-export { setMiGPTRuntime, getMiGPTRuntime } from './src/runtime.js';
-export { miGPTOnboardingAdapter } from './src/onboarding.js';
-export { MiService, type MiServiceConfig } from './src/service.js';
-export { MiMessage, type IMessage } from './src/message.js';
-export { MiSpeaker } from './src/speaker.js';
+export { miGPTPlugin } from './src/adapters/openclaw/channel.js';
+export { setMiGPTRuntime, getMiGPTRuntime } from './src/adapters/openclaw/runtime.js';
+export { miGPTOnboardingAdapter } from './src/adapters/openclaw/onboarding.js';
+export * from './src/compatibility/openclaw-v1/index.js';
 export * from './src/core/config.js';
 export * from './src/core/device-lock.js';
 export * from './src/core/device-session.js';
@@ -35,5 +33,4 @@ export * from './src/core/speech.js';
 export * from './src/core/types.js';
 export * from './src/adapters/openclaw/manager.js';
 export * from './src/hermes/protocol.js';
-export * from './src/config.js';
-export * from './src/types.js';
+export * from './src/adapters/openclaw/config.js';

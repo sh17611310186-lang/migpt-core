@@ -10,11 +10,11 @@ import {
   setMiAccountEnabled,
   type ExtendedOpenClawConfig,
   type ResolvedMiAccount,
-} from '../../config.js';
+} from './config.js';
 import { redactSecrets, validateAccount } from '../../core/config.js';
 import type { MiInboundMessage, MiLogger } from '../../core/types.js';
-import { miGPTOnboardingAdapter } from '../../onboarding.js';
-import { getMiGPTRuntime } from '../../runtime.js';
+import { miGPTOnboardingAdapter } from './onboarding.js';
+import { getMiGPTRuntime } from './runtime.js';
 import { createOpenClawHost } from './inbound.js';
 import { openClawManager, toCoreAccount } from './manager.js';
 import { miOutbound } from './outbound.js';

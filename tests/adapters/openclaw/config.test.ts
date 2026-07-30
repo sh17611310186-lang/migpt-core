@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { miGPTPlugin } from '../../src/adapters/openclaw/channel.js';
-import { resolveMiAccount } from '../../src/config.js';
+import { miGPTPlugin } from '../../../src/adapters/openclaw/channel.js';
+import { resolveMiAccount } from '../../../src/adapters/openclaw/config.js';
 
 describe('OpenClaw compatibility', () => {
   it('keeps the legacy channel id and account config path', () => {

@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { MiService } from './service.js';
-import { firstOf, lastOf } from './integrations/xiaomi/parse.js';
+import { firstOf, lastOf } from '../../integrations/xiaomi/parse.js';
 
-export { MiMessagePoller } from './core/message-poller.js';
+export { MiMessagePoller } from '../../core/message-poller.js';
 
 export interface IMessage {
   id: string;

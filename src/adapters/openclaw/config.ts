@@ -1,12 +1,12 @@
 import type { OpenClawConfig } from 'openclaw/plugin-sdk';
-import type { MiServiceConfig } from './service.js';
+import type { MiAccountInput } from '../../core/types.js';
 
 export const MIGPT_DEFAULT_ACCOUNT_ID = 'default';
 
 /**
  * 小米音箱 Channel 配置
  */
-export interface MiGPTConfig extends MiServiceConfig {
+export interface MiGPTConfig extends MiAccountInput {
   /** 启用频道 */
   enabled?: boolean;
   /** 默认账户 ID */
@@ -46,7 +46,7 @@ export interface MiGPTConfig extends MiServiceConfig {
 /**
  * 账户配置
  */
-export interface MiGPTAccountConfig extends MiServiceConfig {
+export interface MiGPTAccountConfig extends MiAccountInput {
   /** 启用账户 */
   enabled?: boolean;
   /** 账户名称 */

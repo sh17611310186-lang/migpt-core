@@ -12,7 +12,7 @@ import type {
   MiHostAdapter,
   MiLogger,
 } from '../../core/types.js';
-import type { ResolvedMiAccount } from '../../config.js';
+import type { ResolvedMiAccount } from './config.js';
 
 interface ManagedGateway {
   startAccount(account: MiAccountConfig, signal?: AbortSignal): Promise<MiDeviceStatus[]>;

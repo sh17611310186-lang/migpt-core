@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildOpenClawInbound } from '../../src/adapters/openclaw/inbound.js';
+import { buildOpenClawInbound } from '../../../src/adapters/openclaw/inbound.js';
 
 describe('OpenClaw inbound mapping', () => {
   it('uses a stable device session and a truthful ephemeral prompt', () => {
