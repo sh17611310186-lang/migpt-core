@@ -1,7 +1,7 @@
-import { decodeMIoT, encodeFormData, encodeMIoT } from '../utils/codec.js';
-import { Http } from '../utils/http.js';
+import { decodeMIoT, encodeFormData, encodeMIoT } from './codec.js';
+import { Http } from './http.js';
 import { updateMiAccount } from './common.js';
-import { Debugger } from '../utils/debug.js';
+import { Debugger } from './debug.js';
 import type { MIoTDevice, MiAccount } from './typing.js';
 
 type MIoTAccount = MiAccount & { device: MIoTDevice };

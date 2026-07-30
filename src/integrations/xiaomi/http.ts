@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { MiAccount } from '../mi/typing.js';
+import type { MiAccount } from './typing.js';
 
 const _baseConfig: any = {
   proxy: false,

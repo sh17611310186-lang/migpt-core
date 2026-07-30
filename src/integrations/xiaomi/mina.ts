@@ -1,8 +1,8 @@
-import { encodeQuery } from '../utils/codec.js';
-import { Debugger } from '../utils/debug.js';
-import { jsonDecode, jsonEncode } from '../utils/parse.js';
-import { uuid } from '../utils/hash.js';
-import { Http } from '../utils/http.js';
+import { uuid } from '../../shared/hash.js';
+import { encodeQuery } from './codec.js';
+import { Debugger } from './debug.js';
+import { Http } from './http.js';
+import { jsonDecode, jsonEncode } from './parse.js';
 import { updateMiAccount } from './common.js';
 import type { MiAccount, MiConversations, MiNADevice } from './typing.js';
 

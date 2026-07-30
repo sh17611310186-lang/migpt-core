@@ -1,8 +1,8 @@
-import { MiNA } from './mi/mina.js';
-import { MIoT } from './mi/miot.js';
-import { getMiService } from './mi/common.js';
-import { assert, sleep } from './utils/parse.js';
-import { Debugger } from './utils/debug.js';
+import { getMiService } from './integrations/xiaomi/common.js';
+import { Debugger } from './integrations/xiaomi/debug.js';
+import { MiNA } from './integrations/xiaomi/mina.js';
+import { MIoT } from './integrations/xiaomi/miot.js';
+import { assert, sleep } from './integrations/xiaomi/parse.js';
 import { publicFailureCode } from './core/config.js';
 export { MiServiceClient } from './core/service-client.js';
 

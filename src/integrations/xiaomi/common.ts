@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readJSON, writeJSON } from '../utils/io.js';
+import { readJSON, writeJSON } from '../../shared/io.js';
 import { getAccount } from './account.js';
 import { MiNA } from './mina.js';
 import { MIoT } from './miot.js';

@@ -1,7 +1,7 @@
 import type { MiAccountConfig } from './types.js';
-import { getMiService } from '../mi/common.js';
-import type { MiNA } from '../mi/mina.js';
-import type { MIoT } from '../mi/miot.js';
+import { getMiService } from '../integrations/xiaomi/common.js';
+import type { MiNA } from '../integrations/xiaomi/mina.js';
+import type { MIoT } from '../integrations/xiaomi/miot.js';
 
 export interface MiServiceFactoryOptions {
   service: 'mina' | 'miot';

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
-import { getDataDir } from '../utils/io.js';
+import { getDataDir } from '../shared/io.js';
 
 export interface DeviceLockOptions {
   accountId: string;

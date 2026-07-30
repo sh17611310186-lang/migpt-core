@@ -1,9 +1,9 @@
 import { jsonDecode } from './parse.js';
 import * as pako from 'pako';
-import { randomNoise, signNonce } from './hash.js';
+import { randomNoise, signNonce } from '../../shared/hash.js';
 import { createHmac } from 'crypto';
 import { Debugger } from './debug.js';
-import type { MiPass } from '../mi/typing.js';
+import type { MiPass } from './typing.js';
 
 /**
  * 解析登录响应中的认证参数

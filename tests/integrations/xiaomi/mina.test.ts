@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MiNA } from '../../src/mi/mina.js';
-import { Http } from '../../src/utils/http.js';
+import { MiNA } from '../../../src/integrations/xiaomi/mina.js';
+import { Http } from '../../../src/integrations/xiaomi/http.js';
 
 afterEach(() => {
   vi.restoreAllMocks();

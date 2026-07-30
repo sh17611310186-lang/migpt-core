@@ -1,6 +1,6 @@
-import { encodeQuery, parseAuthPass } from '../utils/codec.js';
-import { md5, sha1 } from '../utils/hash.js';
-import { Http } from '../utils/http.js';
+import { md5, sha1 } from '../../shared/hash.js';
+import { encodeQuery, parseAuthPass } from './codec.js';
+import { Http } from './http.js';
 import { MiNA } from './mina.js';
 import { MIoT } from './miot.js';
 import type { MiAccount } from './typing.js';

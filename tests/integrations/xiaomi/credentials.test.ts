@@ -4,10 +4,10 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 const { getAccount } = vi.hoisted(() => ({ getAccount: vi.fn() }));
-vi.mock('../../src/mi/account.js', () => ({ getAccount }));
+vi.mock('../../../src/integrations/xiaomi/account.js', () => ({ getAccount }));
 
-import { getMiService } from '../../src/mi/common.js';
-import { MiNA } from '../../src/mi/mina.js';
+import { getMiService } from '../../../src/integrations/xiaomi/common.js';
+import { MiNA } from '../../../src/integrations/xiaomi/mina.js';
 
 describe('Xiaomi credentials', () => {
   it('attempts an existing PassToken session without requiring a password', async () => {

@@ -2,7 +2,7 @@ import { mkdtemp, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { readJSON, writeJSON } from '../../src/utils/io.js';
+import { readJSON, writeJSON } from '../../../src/shared/io.js';
 
 describe('credential cache IO', () => {
   it('creates private directories and files', async () => {

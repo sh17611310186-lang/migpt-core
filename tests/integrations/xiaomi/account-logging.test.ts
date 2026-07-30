@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getAccount } from '../../src/mi/account.js';
-import { Http } from '../../src/utils/http.js';
+import { getAccount } from '../../../src/integrations/xiaomi/account.js';
+import { Http } from '../../../src/integrations/xiaomi/http.js';
 
 describe('Xiaomi account logging', () => {
   afterEach(() => {
