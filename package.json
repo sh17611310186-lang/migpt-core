@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "name": "migpt-claw",
-  "description": "小米小爱音箱 OpenClaw Channel 与 Hermes Gateway 双适配器",
+  "name": "migpt-core",
+  "description": "小米小爱音箱共享核心与 OpenClaw、Hermes 双适配器",
   "keywords": [
     "openclaw",
     "hermes",
@@ -13,42 +13,55 @@
     "gateway"
   ],
   "type": "module",
-  "main": "dist/index.js",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
   "bin": {
-    "migpt-hermes-worker": "dist/hermes-worker.js"
+    "migpt-hermes-worker": "dist/entries/hermes-worker.js"
   },
   "scripts": {
     "build": "tsup",
     "prepack": "npm run build",
     "dev": "tsup --watch",
     "test": "vitest run",
-    "test:python": "python3 -m unittest discover -s hermes-plugin/tests -v",
+    "test:python": "python3 -m unittest discover -s plugins/hermes/tests -v",
     "check": "npm run test && npm run test:python && npm run build"
   },
   "files": [
     "dist",
-    "src",
-    "index.ts",
-    "skills",
-    "hermes-plugin/*.py",
-    "hermes-plugin/plugin.yaml",
-    "hermes-plugin/skills",
-    "openclaw.plugin.json",
-    "tsconfig.json"
+    "plugins/hermes/*.py",
+    "plugins/hermes/plugin.yaml",
+    "plugins/hermes/skills",
+    "skills/openclaw",
+    "openclaw.plugin.json"
   ],
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
     },
-    "./*": {
-      "types": "./dist/*.d.ts",
-      "import": "./dist/*.js"
+    "./xiaomi": {
+      "types": "./dist/src/integrations/xiaomi/index.d.ts",
+      "import": "./dist/src/integrations/xiaomi/index.js"
+    },
+    "./openclaw": {
+      "types": "./dist/entries/openclaw.d.ts",
+      "import": "./dist/entries/openclaw.js"
+    },
+    "./hermes": {
+      "types": "./dist/src/adapters/hermes/index.d.ts",
+      "import": "./dist/src/adapters/hermes/index.js"
+    },
+    "./compatibility": {
+      "types": "./dist/src/compatibility/openclaw-v1/index.d.ts",
+      "import": "./dist/src/compatibility/openclaw-v1/index.js"
+    },
+    "./package.json": {
+      "default": "./package.json"
     }
   },
   "openclaw": {
     "extensions": [
-      "./index.ts"
+      "./dist/entries/openclaw.js"
     ]
   },
   "dependencies": {
@@ -72,9 +85,5 @@
   "author": {
     "name": "Leon",
     "email": "leon@example.com"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/leon/migpt-claw.git"
   }
 }

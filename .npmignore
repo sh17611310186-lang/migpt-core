@@ -1,6 +1,7 @@
-hermes-plugin/tests/
+plugins/hermes/tests/
 tests/
 docs/
+node_modules/
 .env
 .env.*
 .migpt/
@@ -12,4 +13,5 @@ __pycache__/
 .coverage
 coverage/
 htmlcov/
+*.tgz
 hermes-worker*.log

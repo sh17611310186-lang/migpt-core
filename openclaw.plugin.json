@@ -1,9 +1,9 @@
 {
-  "id": "migpt-claw",
-  "name": "MiGPT Channel",
+  "id": "migpt-core",
+  "name": "MiGPT Core",
   "description": "小米小爱音箱 OpenClaw Channel 适配器",
   "channels": ["migpt"],
-  "skills": ["./skills/migpt-volume"],
+  "skills": ["./skills/openclaw/migpt-volume"],
   "configSchema": {
     "$defs": {
       "account": {

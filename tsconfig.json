@@ -20,6 +20,6 @@
     "noFallthroughCasesInSwitch": true,
     "allowSyntheticDefaultImports": true
   },
-  "include": ["src/**/*", "index.ts"],
-  "exclude": ["node_modules", "dist", "tests", "hermes-plugin"]
+  "include": ["src/**/*", "entries/**/*"],
+  "exclude": ["node_modules", "dist", "tests", "plugins"]
 }

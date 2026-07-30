@@ -9,13 +9,14 @@ const projectRoot = fileURLToPath(new URL('../..', import.meta.url));
 
 describe('package surface', () => {
   it('declares both host adapters', () => {
+    expect(packageJson.name).toBe('migpt-core');
     expect(packageJson.files).toEqual(
       expect.arrayContaining([
         'dist',
-        'hermes-plugin/*.py',
-        'hermes-plugin/plugin.yaml',
-        'hermes-plugin/skills',
-        'skills',
+        'plugins/hermes/*.py',
+        'plugins/hermes/plugin.yaml',
+        'plugins/hermes/skills',
+        'skills/openclaw',
       ]),
     );
     expect(packageJson.description).toContain('OpenClaw');
@@ -26,7 +27,7 @@ describe('package surface', () => {
     expect(packageJson.scripts).toMatchObject({
       prepack: 'npm run build',
       test: 'vitest run',
-      'test:python': 'python3 -m unittest discover -s hermes-plugin/tests -v',
+      'test:python': 'python3 -m unittest discover -s plugins/hermes/tests -v',
     });
   });
 
@@ -55,12 +56,13 @@ describe('package surface', () => {
     const files = pack.files.map(({ path }) => path);
 
     expect(files).toEqual(expect.arrayContaining([
-      'dist/index.js',
-      'dist/hermes-worker.js',
-      'hermes-plugin/plugin.yaml',
-      'hermes-plugin/adapter.py',
-      'hermes-plugin/skills/speaker-guidelines/SKILL.md',
-      'skills/migpt-volume/SKILL.md',
+      'dist/src/index.js',
+      'dist/entries/openclaw.js',
+      'dist/entries/hermes-worker.js',
+      'plugins/hermes/plugin.yaml',
+      'plugins/hermes/adapter.py',
+      'plugins/hermes/skills/speaker-guidelines/SKILL.md',
+      'skills/openclaw/migpt-volume/SKILL.md',
       'openclaw.plugin.json',
     ]));
     expect(files.some((path) => path.includes('/tests/'))).toBe(false);
@@ -69,6 +71,8 @@ describe('package surface', () => {
       || path.endsWith('.pyc')
       || path.includes('.migpt')
       || path.includes('.mi.json')
+      || path === 'index.ts'
+      || path === 'hermes-worker.ts'
     ))).toBe(false);
   });
 });
