@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { validateAccount } from '../core/config.js';
-import type { MiDeviceTarget } from '../core/gateway.js';
-import type { MiAccountConfig, MiDeviceStatus, MiInboundMessage } from '../core/types.js';
+import { validateAccount } from '../../core/config.js';
+import type { MiDeviceTarget } from '../../core/gateway.js';
+import type { MiAccountConfig, MiDeviceStatus, MiInboundMessage } from '../../core/types.js';
 import {
   HERMES_PROTOCOL_VERSION,
   protocolError,

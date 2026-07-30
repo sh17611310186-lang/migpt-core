@@ -32,5 +32,5 @@ export * from './src/core/service-client.js';
 export * from './src/core/speech.js';
 export * from './src/core/types.js';
 export * from './src/adapters/openclaw/manager.js';
-export * from './src/hermes/protocol.js';
+export * from './src/adapters/hermes/protocol.js';
 export * from './src/adapters/openclaw/config.js';

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { MiDeviceSession } from '../../src/core/device-session.js';
 import { MiGateway } from '../../src/core/gateway.js';
 import type { MiAccountConfig, MiLogger } from '../../src/core/types.js';
-import { HermesWorkerRuntime } from '../../src/hermes/worker-runtime.js';
+import { HermesWorkerRuntime } from '../../src/adapters/hermes/worker-runtime.js';
 
 const secrets = [
   'password-sentinel',

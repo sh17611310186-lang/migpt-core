@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateHermesRequest } from '../../src/hermes/protocol.js';
+import { validateHermesRequest } from '../../../src/adapters/hermes/protocol.js';
 
 describe('Hermes Worker protocol', () => {
   it('rejects missing request IDs and invalid volume', () => {

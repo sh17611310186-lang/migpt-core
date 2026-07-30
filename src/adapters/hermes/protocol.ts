@@ -1,4 +1,4 @@
-import type { MiAccountConfig, MiDeviceStatus, MiInboundMessage } from '../core/types.js';
+import type { MiAccountConfig, MiDeviceStatus, MiInboundMessage } from '../../core/types.js';
 
 export const HERMES_PROTOCOL_VERSION = 1 as const;
 const MAX_IDENTIFIER_LENGTH = 512;

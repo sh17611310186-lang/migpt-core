@@ -1,12 +1,15 @@
 import asyncio
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 PLUGIN_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PLUGIN_DIR))
 
+import protocol as protocol_module  # noqa: E402
 from protocol import WorkerClient, WorkerExitedError  # noqa: E402
 
 
@@ -80,6 +83,21 @@ class FakeProcess:
 
 
 class ProtocolClientTest(unittest.IsolatedAsyncioTestCase):
+    def test_resolves_worker_from_migpt_core_layout(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            plugin_file = root / "plugins" / "hermes" / "protocol.py"
+            worker = root / "dist" / "entries" / "hermes-worker.js"
+            plugin_file.parent.mkdir(parents=True)
+            worker.parent.mkdir(parents=True)
+            plugin_file.touch()
+            worker.touch()
+
+            with patch.object(protocol_module, "__file__", str(plugin_file)):
+                resolved = WorkerClient.resolve_worker_path()
+
+            self.assertEqual(resolved, worker.resolve())
+
     async def test_close_handles_a_broken_worker_pipe(self):
         process = FakeProcess()
         process.stdin = BrokenStdin()

@@ -1,7 +1,7 @@
 import { createInterface } from 'node:readline';
-import { redactSecrets } from '../core/config.js';
-import { MiGateway } from '../core/gateway.js';
-import type { MiLogger } from '../core/types.js';
+import { redactSecrets } from '../../core/config.js';
+import { MiGateway } from '../../core/gateway.js';
+import type { MiLogger } from '../../core/types.js';
 import { protocolError, type HermesOutput } from './protocol.js';
 import { HermesWorkerRuntime } from './worker-runtime.js';
 

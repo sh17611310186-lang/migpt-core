@@ -67,7 +67,12 @@ class WorkerClient:
         candidates = [
             configured,
             os.getenv("MIGPT_WORKER_PATH"),
-            str(Path(__file__).resolve().parent.parent / "dist" / "hermes-worker.js"),
+            str(
+                Path(__file__).resolve().parents[2]
+                / "dist"
+                / "entries"
+                / "hermes-worker.js"
+            ),
         ]
         for candidate in candidates:
             if candidate:
